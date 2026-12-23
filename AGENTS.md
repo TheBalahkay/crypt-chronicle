@@ -2,6 +2,12 @@
 
 A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the campaign "Shadows of the Silver Egg"; site title "Dragon's Crypt"). The vault is the only content source; never put campaign content in this repo. See `../Dragons-crypt/AGENTS.md` for vault conventions.
 
+### Git
+- `origin` is the **private** repo `TheBalahkay/crypt-chronicle` (`git@github-personal:TheBalahkay/crypt-chronicle.git`), branch `main`. `upstream` is Quartz itself (`jackyzha0/quartz`, branch `v5`).
+- Commit as `Blake <158695522+TheBalahkay@users.noreply.github.com>` via `git -c user.name=... -c user.email=...`; never change git config. Push with `GIT_SSH_COMMAND="ssh -o IdentitiesOnly=yes -i ~/.ssh/keys/balahkay" git push origin main`. For `gh`, use `GH_TOKEN=$(gh auth token --user TheBalahkay)`, since the active gh account is a work account.
+- GitHub Actions is **disabled** on the repo; the inherited `.github/workflows` are Quartz's own CI (v5 branch, tags) and don't apply.
+- Quartz upgrades: `git fetch upstream` then merge a release tag, and re-apply the `dispatcher.ts` patch if it conflicts. Don't push tags.
+
 ### Commands
 - `npm run wiki`: build and serve at http://localhost:8080 with live reload (`-d ../Dragons-crypt`). Edits in the vault rebuild automatically. Changes to `quartz.ts`, `site/components/*` or `quartz.config.yaml` need a restart.
 - `npm run wiki:build`: one-off build into `public/`.
