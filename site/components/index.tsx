@@ -99,10 +99,15 @@ export const ArticleHeading = () => {
     const status = statusFor(slug, fm)
     const epithet = str(fm.epithet)
     const kind = (str(fm.type) ?? cat?.label ?? "").toLowerCase().replace(/[^a-z]+/g, "-")
-    // handouts record when the party got them: `session: "S8"`
+    // handouts, events and items record when: `session: "S8"`, "S6, S7" or a range, "S2–S4"
     const received = str(fm.session)
-      ?.match(/\d+/g)
-      ?.map(Number)
+      ?.split(/,|\band\b/)
+      .flatMap((part) => {
+        const [a, b] = (part.match(/\d+/g) ?? []).map(Number)
+        if (a === undefined) return []
+        if (b === undefined || b <= a || b - a > 20) return b === undefined ? [a] : [a, b]
+        return Array.from({ length: b - a + 1 }, (_, i) => a + i)
+      })
       .filter((n) => n > 0)
     const log = received?.length ? sessions(allFiles) : undefined
     return (
@@ -123,7 +128,7 @@ export const ArticleHeading = () => {
         {epithet && <p class="crypt-epithet">{epithet}</p>}
         {received && received.length > 0 && (
           <div class="crypt-received">
-            <span>Received in</span>
+            <span>{slug.startsWith("handouts/") ? "Received in" : "When"}</span>
             <div class="crypt-chips">
               {received.map((n) => {
                 const s = log?.list.find((x) => x.n === n)
