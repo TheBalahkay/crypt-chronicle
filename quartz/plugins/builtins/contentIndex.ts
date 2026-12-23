@@ -191,6 +191,12 @@ export function buildContentIndex(
 ): ContentIndexMap {
   const extensions = collectContentIndexExtensions(ctx)
   const index: ContentIndexMap = new Map()
+  // Dragon's Crypt patch: on the player site, keep only links between published pages, so the
+  // search index doesn't list the addresses of unpublished (DM) notes. Re-apply after upgrades.
+  const publishedSlugs =
+    process.env.CRYPT_MODE === "players"
+      ? new Set(content.map(([, f]) => f.data?.slug as string))
+      : undefined
   for (const [tree, file] of content) {
     const data = (file.data ?? {}) as QuartzPluginData
     if (data.unlisted === true) continue
@@ -202,7 +208,9 @@ export function buildContentIndex(
       slug,
       filePath: data.relativePath as FilePath,
       title: (frontmatter.title as string | undefined) ?? "",
-      links: (data.links as SimpleSlug[] | undefined) ?? [],
+      links: ((data.links as SimpleSlug[] | undefined) ?? []).filter(
+        (l) => !publishedSlugs || publishedSlugs.has(l) || publishedSlugs.has(`${l}/index`),
+      ),
       tags: (frontmatter.tags as string[] | undefined) ?? [],
       content: text ?? "",
       richContent:

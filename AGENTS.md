@@ -9,7 +9,7 @@ A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the 
 - Quartz upgrades: `git fetch upstream` then merge a release tag, and re-apply the `dispatcher.ts` patch if it conflicts. Don't push tags.
 
 ### Commands
-- `npm run wiki`: build and serve at http://localhost:8080 with live reload (`-d ../Dragons-crypt`). Edits in the vault rebuild automatically. Changes to `quartz.ts`, `site/components/*` or `quartz.config.yaml` need a restart.
+- `npm run dm` (same as `npm run wiki`): build and serve at http://localhost:8080 with live reload (`-d ../Dragons-crypt`). Edits in the vault rebuild automatically. Changes to `quartz.ts`, `site/components/*` or `quartz.config.yaml` need a restart.
 - `npm run wiki:build`: one-off build into `public/`.
 - `npx tsc --noEmit`: type-checks `quartz.ts` and everything it imports (including `site/components`).
 
@@ -35,7 +35,14 @@ A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the 
 - `PlayerPublish` prints `⚠ Spoiler check` warnings for published pages mentioning `spoilerWords` from the vault's `index.md`.
 - DM site: `site/dmMarks.ts` (MarkDm) wraps DM heading sections in `.crypt-dm-section` and tags `DM:` lines `.crypt-dm-line`.
 - `site/components/Board.tsx` replaces `Landing` as the home page in the player build: clipping = newest `type: Recap` note (vault `Chronicle/`); index card = `type: Thread` notes (vault `Threads/`, `status`, `hint`, `clues` links) with red string to clue notes on the board; parchment = handouts (newest 3 plus any thread clue); polaroids = published characters with a `portrait`; header/location/situation/didYouKnow from `index.md`.
-- Core patch: `quartz/plugins/pageTypes/dispatcher.ts` re-emits `index` on every partial rebuild, since both home pages aggregate all notes. Re-apply after a Quartz upgrade.
+- Core patches (re-apply after a Quartz upgrade; all marked "Dragon's Crypt patch" except the first):
+  - `quartz/plugins/pageTypes/dispatcher.ts` re-emits `index` on every partial rebuild, since both home pages aggregate all notes.
+  - `quartz/plugins/builtins/links.ts` (`markUnpublishedLinks`): with `CRYPT_MODE=players`, a link to a filtered-out note becomes `<span class="crypt-unpublished">`, so unpublished addresses never ship. In watch mode, publishing that note later needs a server restart to restore the link.
+  - `quartz/plugins/builtins/contentIndex.ts` (`buildContentIndex`): with `CRYPT_MODE=players`, `links` in `contentIndex.json` only lists published pages.
+- Board home page: a `crypt-story` section first (the opening paragraphs, before the first `##`, of the vault note with `type: Summary`, `Chronicle/The Story So Far.md`), then the board. Polaroids put PCs first.
+- The info box skips session chips on `characters/players/` pages.
+- Theme: `FontLoader` sets dark as the default when nothing is in `localStorage.theme`, and sets `data-scrolled` on `<html>` for the mobile header (a full-width frosted bar at z-index 50 in `custom.scss`).
+- Visual checks: playwright-core with the installed Chrome works (`executablePath: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, `isMobile` at 390px); keep it outside this repo.
 
 ### Owlbear Rodeo / D&D Beyond
 - Neither can be embedded in our pages (both send `X-Frame-Options: SAMEORIGIN`; D&D Beyond also restricts `frame-src`). So: index.md `table:` (Owlbear room URL) shows a "Join the table" button on the board, and a note's `sheet:` property shows a "D&D Beyond sheet" link in its infobox. Both open a new tab.

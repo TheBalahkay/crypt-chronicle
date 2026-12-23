@@ -37,6 +37,16 @@ export const FontLoader = () => {
   const C: QuartzComponent = () => null
   C.beforeDOMLoaded = `
     ${isPlayerBuild ? 'document.documentElement.dataset.site = "players";' : ""}
+    // dark (the Silver Moon Tome) is the default until someone picks a theme with the toggle
+    if (!localStorage.getItem("theme")) {
+      localStorage.setItem("theme", "dark");
+      document.documentElement.setAttribute("saved-theme", "dark");
+    }
+    // the mobile header turns into a frosted bar once the page scrolls under it
+    const cryptScrolled = () =>
+      document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", cryptScrolled, { passive: true });
+    cryptScrolled();
     // inside a virtual tabletop (Owlbear Rodeo extension popover): hide "join the table" links
     if (window.self !== window.top) document.documentElement.dataset.framed = "true";
     if (!document.getElementById("crypt-fonts")) {
@@ -183,7 +193,10 @@ export const Infobox = () => {
     if (aliases.length) rows.push(["Also known as", aliases.join(", ")])
 
     const log = sessions(allFiles)
-    const refs = sessionRefs(source).filter((n) => !log || log.list.some((s) => s.n === n))
+    // the PCs are in every session, so their chips would just list them all
+    const refs = slug.startsWith("characters/players/")
+      ? []
+      : sessionRefs(source).filter((n) => !log || log.list.some((s) => s.n === n))
     const sessionHref = (n: number) => {
       const s = log?.list.find((x) => x.n === n)
       return log && s ? `${resolveRelative(slug, log.slug as FullSlug)}#${s.anchor}` : undefined

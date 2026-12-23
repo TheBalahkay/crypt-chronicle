@@ -73,6 +73,15 @@ export const Board = () => {
     const recap = allFiles
       .filter((f) => typeOf(f) === "recap")
       .sort((a, b) => sessionNum(b) - sessionNum(a))[0]
+    // the campaign summary (`type: Summary`): its opening paragraphs lead the home page
+    const story = allFiles.find((f) => typeOf(f) === "summary")
+    const storyParas = story
+      ? stripDmText(readSource(story).replace(/^---\n[\s\S]*?\n---\n/, ""))
+          .split(/^##\s/m)[0]
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter((p) => p && !/^#\s/.test(p) && !/^!\[\[/.test(p))
+      : []
     const threads = allFiles.filter(
       (f) => typeOf(f) === "thread" && String(fmOf(f).status ?? "open").toLowerCase() !== "closed",
     )
@@ -84,8 +93,14 @@ export const Board = () => {
       .filter((f) => typeOf(f) === "handout")
       .sort((a, b) => sessionNum(b) - sessionNum(a))
     const handouts = allHandouts.filter((f, i) => i < 3 || clueSlugs.has(f.slug!)).slice(0, 7)
+    // the party first, then the people they've met who have a portrait
     const people = allFiles
       .filter((f) => f.slug?.startsWith("characters/") && str(fmOf(f).portrait))
+      .sort(
+        (a, b) =>
+          Number(b.slug!.startsWith("characters/players/")) -
+          Number(a.slug!.startsWith("characters/players/")),
+      )
       .slice(0, 4)
     const dyk = asList(fm.didYouKnow)
     const hero = str(fm.hero)
@@ -101,6 +116,19 @@ export const Board = () => {
       .slice(0, 4)
 
     return (
+      <>
+      {story && storyParas.length > 0 && (
+        <section class="crypt-story">
+          <p class="crypt-note-label">The story so far</p>
+          <h1>{str(fmOf(story).headline) ?? story.frontmatter?.title}</h1>
+          {storyParas.map((p) => (
+            <p dangerouslySetInnerHTML={{ __html: inlineHtml(p) }} />
+          ))}
+          <a class="crypt-btn internal" href={href(story.slug!)}>
+            Read the whole story
+          </a>
+        </section>
+      )}
       <div class="crypt-board">
         <header class="crypt-board-head">
           <h1>The Board at {str(fm.base) ?? "Camp"}</h1>
@@ -239,9 +267,19 @@ export const Board = () => {
         </div>
 
         <nav class="crypt-board-nav">
+          {story && (
+            <a class="internal" href={href(story.slug!)}>
+              The story so far
+            </a>
+          )}
           {has("chronicle/") && (
             <a class="internal" href={href("chronicle/")}>
-              The story so far
+              Session recaps
+            </a>
+          )}
+          {has("lore/places/") && (
+            <a class="internal" href={href("lore/places/")}>
+              Places
             </a>
           )}
           {has("characters/") && (
@@ -261,6 +299,7 @@ export const Board = () => {
           )}
         </nav>
       </div>
+      </>
     )
   }
 

@@ -228,6 +228,9 @@ export function markUnpublishedLinks(
     for (const alias of file.data.aliases ?? []) live.add(alias)
   }
   let marked = 0
+  // Dragon's Crypt patch: on the player site a link to an unpublished note becomes plain text,
+  // so its address (which can name a secret page) never ships. Re-apply after a Quartz upgrade.
+  const unlinkFiltered = process.env.CRYPT_MODE === "players"
   for (const [tree, file] of published) {
     let touched = false
     visit(tree as Root, "element", (node: Element) => {
@@ -243,6 +246,13 @@ export function markUnpublishedLinks(
         const reason = removed.get(target)
         if (reason !== undefined) [attr, value] = [FILTERED_ATTR, reason]
         else if (generated && isGeneratedTarget(target)) attr = MISSING_ATTR
+      }
+      if (unlinkFiltered && attr === FILTERED_ATTR) {
+        node.tagName = "span"
+        node.properties = { className: ["crypt-unpublished"] }
+        touched = true
+        marked++
+        return
       }
       let cleared = false
       for (const other of [FILTERED_ATTR, MISSING_ATTR]) {
