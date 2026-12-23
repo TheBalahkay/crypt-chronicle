@@ -1,3 +1,2027 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// Dragon's Crypt theme.
+// Light mode is the Cartographer's Journal (parchment, iron-gall ink, rubric red).
+// Dark mode is the Silver Moon Tome (night sky, silver lettering, moonlight glow).
+// Site components (site/components) use the crypt-* classes styled at the bottom.
+
+// ---------------------------------------------------------------------------
+// Theme tokens
+// ---------------------------------------------------------------------------
+
+:root,
+:root[saved-theme="light"] {
+  --headerFont: "IM Fell English SC", "Cinzel", Georgia, serif;
+  --bodyFont: "Spectral", "Cormorant Garamond", Georgia, serif;
+  --crypt-italic: "IM Fell English", "Spectral", Georgia, serif;
+  --crypt-label: "IM Fell English SC", Georgia, serif;
+  --crypt-label-spacing: 0.02em;
+  --crypt-label-case: none;
+  --crypt-body-size: 1.06rem;
+  --crypt-body-weight: 300;
+  --crypt-ink: #2a2017;
+  --crypt-accent: #8f2a1c;
+  --crypt-accent-soft: #8f2a1c66;
+  --crypt-rule: #bfa57a;
+  --crypt-card: #f6edd8;
+  --crypt-card-edge: #d9c6a0;
+  --crypt-shadow: 0 1px 0 #0001, 0 18px 30px -16px #4a321877;
+  --crypt-glow: transparent;
+  --crypt-alive: #355e2b;
+  --crypt-dead: #8f2a1c;
+  --crypt-map-filter: sepia(0.45) saturate(0.85) contrast(1.05);
+  --crypt-bg:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 40%, transparent 45%, #b8925a55 100%),
+    radial-gradient(600px 380px at 88% 8%, #d4b98455, transparent 70%),
+    radial-gradient(500px 500px at 6% 92%, #c9a46a44, transparent 70%);
+}
+
+:root[saved-theme="dark"] {
+  --headerFont: "Cinzel", Georgia, serif;
+  // Body text is Literata, a sturdy serif with a large x-height made for long reading on screens.
+  // Cormorant's hairline strokes "bloom" (halation) as light-on-dark text, so it's kept for
+  // short italic flourishes only. Text is a softened off-white for the same reason.
+  --bodyFont: "Literata", Georgia, serif;
+  --crypt-italic: "Cormorant Garamond", Georgia, serif;
+  --crypt-label: "Cinzel", Georgia, serif;
+  --crypt-label-spacing: 0.2em;
+  --crypt-label-case: uppercase;
+  --crypt-body-size: 1.02rem;
+  --crypt-body-weight: 400;
+  --darkgray: #cdd3e0;
+  --crypt-ink: #d9dfec;
+  --crypt-accent: #b9cbff;
+  --crypt-accent-soft: #a9c2ff55;
+  --crypt-rule: #2a3553;
+  --crypt-card: linear-gradient(180deg, #16203b, #0f1629);
+  --crypt-card-edge: #2a3553;
+  --crypt-shadow: 0 30px 60px -30px #000;
+  --crypt-glow: #a9c2ff;
+  --crypt-alive: #a7e3c3;
+  --crypt-dead: #e7a3a3;
+  --crypt-map-filter: saturate(0.55) brightness(0.85) contrast(1.05) hue-rotate(-8deg);
+  --crypt-bg:
+    radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 9%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 34%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 62%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 41%, #fff4 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 80%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 88%, #fff5 50%, transparent 51%),
+    radial-gradient(900px 600px at 78% -10%, #24345f 0%, transparent 60%),
+    radial-gradient(700px 500px at -10% 40%, #1a2244 0%, transparent 60%);
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+
+body {
+  background-color: var(--light);
+  background-image: var(--crypt-bg);
+  background-attachment: fixed;
+  font-size: var(--crypt-body-size);
+  font-weight: var(--crypt-body-weight);
+  line-height: 1.65;
+  color: var(--darkgray);
+}
+
+p,
+li,
+td {
+  font-weight: var(--crypt-body-weight);
+}
+
+strong,
+.page article p > strong {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+::selection {
+  background: var(--textHighlight);
+}
+
+// Readable measure: keep body lines around 50-75 characters (Baymard / WCAG 1.4.8).
+article .markdown-preview-view {
+  max-width: 70ch;
+}
+
+:root[saved-theme="dark"] body {
+  line-height: 1.75;
+}
+
+:root[saved-theme="dark"] article p,
+:root[saved-theme="dark"] article li {
+  letter-spacing: 0.005em;
+}
+
+// Notes start with "# Title", which repeats the page heading.
+.markdown-preview-view > .el-h1:first-child {
+  display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Left sidebar: title, search, explorer
+// ---------------------------------------------------------------------------
+
+.page-title {
+  font-size: 1.6rem;
+  line-height: 1.05;
+  margin: 0;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--dark);
+    font-weight: 400;
+    background: none;
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 2.4rem;
+      height: 2.4rem;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><ellipse cx='24' cy='26' rx='12' ry='16'/><path d='M14 22c4 2 7-3 10 0s6-2 10 0'/><path d='M24 3v5M24 44v2M6 26H3M45 26h-3M10 10l2.5 2.5M38 10l-2.5 2.5'/></svg>")
+        center / contain no-repeat;
+      mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><ellipse cx='24' cy='26' rx='12' ry='16'/><path d='M14 22c4 2 7-3 10 0s6-2 10 0'/><path d='M24 3v5M24 44v2M6 26H3M45 26h-3M10 10l2.5 2.5M38 10l-2.5 2.5'/></svg>")
+        center / contain no-repeat;
+      color: var(--crypt-accent);
+      filter: drop-shadow(0 0 8px var(--crypt-glow));
+    }
+  }
+}
+
+:root[saved-theme="dark"] .page-title a {
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.search > .search-button {
+  border-radius: 999px;
+  border: 1px solid var(--crypt-rule);
+  background: transparent;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+
+  & > p {
+    font-family: var(--crypt-italic);
+  }
+}
+
+.explorer {
+  .title-button h2,
+  .desktop-explorer h2 {
+    font-family: var(--crypt-label);
+    letter-spacing: var(--crypt-label-spacing);
+    text-transform: var(--crypt-label-case);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  .folder-title,
+  .folder-button span {
+    font-family: var(--crypt-label);
+    font-weight: 400;
+    letter-spacing: var(--crypt-label-spacing);
+    color: var(--dark);
+  }
+
+  .nav-file-title a,
+  li > a {
+    font-weight: var(--crypt-body-weight);
+    color: var(--gray);
+    background: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--crypt-accent);
+    }
+
+    &.active {
+      color: var(--crypt-accent);
+      font-style: italic;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Article heading (site/components ArticleHeading)
+// ---------------------------------------------------------------------------
+
+.breadcrumb-container {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+
+  & a {
+    font-weight: 400;
+    color: var(--gray);
+    background: none;
+  }
+
+  & p {
+    color: var(--crypt-rule);
+  }
+}
+
+:root[saved-theme="dark"] .breadcrumb-container {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.crypt-heading {
+  margin: 0.4rem 0 1.4rem;
+
+  & .article-title {
+    margin: 0.15rem 0 0;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    line-height: 1;
+    font-weight: 400;
+    color: var(--dark);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-heading .article-title {
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #ffffff 0%, #c9d2e4 55%, #8d9ab8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.crypt-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  margin: 0;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--crypt-accent);
+}
+
+:root[saved-theme="dark"] .crypt-eyebrow {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.crypt-status {
+  font-style: normal;
+  font-family: var(--crypt-label);
+  font-size: 0.75em;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+
+.crypt-status-deceased,
+.crypt-status-departed {
+  color: var(--crypt-dead);
+}
+
+.crypt-status-at-large {
+  color: var(--crypt-accent);
+}
+
+.crypt-epithet {
+  margin: 0.35rem 0 0;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--gray);
+}
+
+// ---------------------------------------------------------------------------
+// Article body
+// ---------------------------------------------------------------------------
+
+article {
+  & h2 {
+    font-size: 1.9rem;
+    font-weight: 400;
+    margin-top: 2.4rem;
+  }
+
+  & h3 {
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+  }
+
+  & h4 {
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+
+  // drop cap on a note's opening paragraph
+  & .markdown-preview-view > .el-h1:first-child + .el-p > p::first-letter,
+  & .markdown-preview-view > .el-p:first-child > p::first-letter {
+    float: left;
+    font-family: var(--headerFont);
+    font-size: 4.1em;
+    line-height: 0.8;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--crypt-accent);
+    text-shadow: 0 0 18px var(--crypt-accent-soft);
+  }
+
+  & hr {
+    border: 0;
+    height: 1.6rem;
+    margin: 2rem 0;
+    background: none;
+    text-align: center;
+    overflow: visible;
+
+    &::after {
+      content: "~ ❦ ~";
+      color: var(--crypt-accent);
+      letter-spacing: 0.5em;
+      font-size: 0.95rem;
+    }
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.4rem;
+  }
+
+  & li::marker {
+    color: var(--crypt-accent);
+  }
+
+  & table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.95em;
+
+    & th {
+      font-family: var(--crypt-label);
+      font-weight: 400;
+      letter-spacing: var(--crypt-label-spacing);
+      text-align: left;
+      border-bottom: 2px solid var(--crypt-rule);
+      padding: 0.45rem 0.7rem;
+    }
+
+    & td {
+      border-bottom: 1px dotted var(--crypt-rule);
+      padding: 0.45rem 0.7rem;
+      vertical-align: top;
+    }
+  }
+
+  & blockquote:not(.callout) {
+    border-left: 2px solid var(--crypt-accent);
+    margin-left: 0;
+    padding: 0.2rem 0 0.2rem 1.2rem;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.12em;
+  }
+
+  & img {
+    border-radius: 2px;
+    max-width: 100%;
+  }
+
+  & img[data-crypt-portrait] {
+    display: none;
+  }
+}
+
+:root[saved-theme="light"] article h2,
+:root:not([saved-theme]) article h2 {
+  text-align: left;
+}
+
+:root[saved-theme="dark"] article h2 {
+  font-size: 1.35rem;
+  color: #e7ecf5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--crypt-rule), transparent);
+  }
+}
+
+:root[saved-theme="dark"] article h3 {
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dark);
+}
+
+// Links: no pill background, an ink underline instead.
+// :where() keeps this at zero specificity so card, chip and button padding still apply.
+:where(a.internal, a.external) {
+  background: none;
+  padding: 0;
+  font-weight: 400;
+  color: var(--crypt-accent);
+  background-image: linear-gradient(var(--crypt-accent-soft), var(--crypt-accent-soft));
+  background-size: 100% 1px;
+  background-position: 0 95%;
+  background-repeat: no-repeat;
+  transition:
+    color 0.2s ease,
+    text-shadow 0.2s ease;
+
+  &:hover {
+    color: var(--crypt-accent);
+    text-shadow: 0 0 10px var(--crypt-accent-soft);
+  }
+}
+
+.crypt-landing a,
+.crypt-infobox a,
+.explorer a,
+.page-title a,
+.breadcrumb-container a,
+.backlinks a,
+.toc a,
+.tag-link,
+.crypt-chip {
+  background-image: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// Callouts: Obsidian's defaults plus campaign types
+//   > [!dm]        DM-only secret (sealed; later stripped from a player build)
+//   > [!handout]   something the players receive
+//   > [!readaloud] boxed text to read at the table
+//   > [!quote]     a line someone said
+// ---------------------------------------------------------------------------
+
+.callout {
+  border-radius: 2px;
+  border: 1px solid var(--crypt-card-edge);
+  border-left: 3px solid var(--color, var(--crypt-accent));
+  background: var(--crypt-card);
+  box-shadow: var(--crypt-shadow);
+  padding: 0.2rem 1.2rem;
+
+  & .callout-title {
+    font-family: var(--crypt-label);
+    letter-spacing: var(--crypt-label-spacing);
+    text-transform: var(--crypt-label-case);
+    font-size: 0.95rem;
+  }
+
+  & .callout-title-inner {
+    font-weight: 400;
+  }
+}
+
+.callout[data-callout="dm"],
+.callout[data-callout="secret"] {
+  --color: #8f2a1c;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>');
+  position: relative;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, #8f2a1c0c 10px 11px), var(--crypt-card);
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    top: -0.7rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #c2483a, #7d1b12 70%);
+    box-shadow:
+      inset 0 -3px 6px #0005,
+      0 2px 4px #0004;
+  }
+}
+
+:root[saved-theme="dark"] .callout[data-callout="dm"],
+:root[saved-theme="dark"] .callout[data-callout="secret"] {
+  --color: #e7a3a3;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, #e7a3a30d 10px 11px), var(--crypt-card);
+}
+
+.callout[data-callout="handout"],
+.callout[data-callout="letter"] {
+  --color: #6d5a42;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>');
+  transform: rotate(-0.5deg);
+  border-left-width: 1px;
+
+  & .callout-content {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.15em;
+  }
+}
+
+:root[saved-theme="dark"] .callout[data-callout="handout"],
+:root[saved-theme="dark"] .callout[data-callout="letter"] {
+  --color: #c9d2e4;
+  transform: none;
+}
+
+.callout[data-callout="readaloud"] {
+  --color: #5d6f3a;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>');
+  border: 1px solid var(--color);
+  outline: 1px solid var(--color);
+  outline-offset: 3px;
+  margin: 1.6rem 4px;
+}
+
+:root[saved-theme="dark"] .callout[data-callout="readaloud"] {
+  --color: #a7e3c3;
+}
+
+.callout[data-callout="quote"] .callout-content {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.2em;
+}
+
+// ---------------------------------------------------------------------------
+// Right sidebar
+// ---------------------------------------------------------------------------
+
+.right.sidebar {
+  & h3 {
+    font-family: var(--crypt-label);
+    letter-spacing: var(--crypt-label-spacing);
+    text-transform: var(--crypt-label-case);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  & .graph-outer {
+    border: 1px solid var(--crypt-rule);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--light) 60%, transparent);
+  }
+
+  & .backlinks ul li a,
+  & .toc a {
+    font-weight: var(--crypt-body-weight);
+    color: var(--gray);
+
+    &:hover {
+      color: var(--crypt-accent);
+    }
+  }
+}
+
+footer {
+  opacity: 0.6;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+}
+
+// ---------------------------------------------------------------------------
+// Infobox (site/components Infobox), floated into the article like a wiki
+// ---------------------------------------------------------------------------
+
+.crypt-infobox {
+  float: right;
+  clear: right;
+  width: 270px;
+  margin: 0.2rem 0 1.5rem 2rem;
+  padding: 12px;
+  position: relative;
+  z-index: 1;
+  background: var(--crypt-card);
+  border: 1px solid var(--crypt-card-edge);
+  box-shadow: var(--crypt-shadow);
+  font-size: 0.95rem;
+
+  @media all and ($mobile) {
+    float: none;
+    width: auto;
+    margin: 0 0 1.5rem;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+
+    & > :not(.crypt-infobox-portrait) {
+      grid-column: 2;
+    }
+
+    & .crypt-infobox-portrait {
+      grid-row: 1 / span 4;
+    }
+
+    & .crypt-infobox-name {
+      text-align: left !important;
+    }
+  }
+
+  & .crypt-infobox-portrait {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--crypt-card-edge);
+    color: var(--crypt-accent);
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+    }
+
+    & .emblem {
+      width: 48%;
+      filter: drop-shadow(0 0 18px var(--crypt-glow));
+    }
+  }
+
+  & .crypt-infobox-name {
+    font-family: var(--headerFont);
+    text-align: center;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    padding: 0.7rem 0 0.4rem;
+    color: var(--dark);
+    border-bottom: 3px double var(--crypt-rule);
+  }
+
+  & dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: 0;
+  }
+
+  & dt,
+  & dd {
+    margin: 0;
+    padding: 0.45rem 0.3rem;
+    border-bottom: 1px dotted var(--crypt-rule);
+  }
+
+  & dt {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    padding-right: 0.9rem;
+  }
+
+  & dd {
+    color: var(--dark);
+  }
+
+  & .crypt-infobox-sessions {
+    padding: 0.7rem 0.3rem 0.2rem;
+  }
+
+  & .crypt-infobox-label {
+    display: block;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    margin-bottom: 0.4rem;
+  }
+
+  & .crypt-infobox-foot {
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.3rem 0;
+    border-top: 1px dotted var(--crypt-rule);
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    font-size: 0.9em;
+  }
+}
+
+.crypt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.crypt-chip {
+  font-family: var(--bodyFont);
+  font-size: 0.85rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--crypt-rule);
+  border-radius: 999px;
+  color: var(--crypt-accent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--crypt-accent);
+    box-shadow: 0 0 12px -2px var(--crypt-accent-soft);
+  }
+}
+
+// light: a pinned card
+:root[saved-theme="light"] .crypt-infobox,
+:root:not([saved-theme]) .crypt-infobox {
+  transform: rotate(0.6deg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #9aa0a6, #3e4246);
+    box-shadow: 0 3px 4px #0005;
+  }
+
+  & .crypt-infobox-portrait {
+    background: repeating-linear-gradient(45deg, transparent 0 6px, #6d5a4214 6px 7px);
+    color: var(--crypt-ink);
+  }
+}
+
+// dark: a moonlit plate
+:root[saved-theme="dark"] .crypt-infobox {
+  padding: 0;
+
+  & .crypt-infobox-portrait {
+    border: 0;
+    border-bottom: 1px solid var(--crypt-rule);
+    background: radial-gradient(circle at 50% 45%, #2b3d72 0%, #121a30 70%);
+    color: #e7ecf5;
+  }
+
+  & .crypt-infobox-name {
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--crypt-rule);
+    padding: 0.9rem;
+  }
+
+  & dt {
+    font-family: var(--crypt-label);
+    font-style: normal;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    align-self: center;
+  }
+
+  & dt,
+  & dd {
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid #2a355366;
+  }
+
+  & .crypt-infobox-sessions,
+  & .crypt-infobox-foot {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  & .crypt-infobox-foot {
+    padding-bottom: 0.8rem;
+    border-top: 0;
+  }
+}
+
+dd.crypt-status-deceased,
+dd.crypt-status-departed {
+  color: var(--crypt-dead);
+}
+
+// ---------------------------------------------------------------------------
+// Landing page (site/components Landing)
+// ---------------------------------------------------------------------------
+
+body[data-slug="index"] {
+  & .page > #quartz-body {
+    @media all and ($desktop) {
+      grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr);
+      grid-template-areas:
+        "grid-sidebar-left grid-header"
+        "grid-sidebar-left grid-center"
+        "grid-sidebar-left grid-footer";
+    }
+  }
+
+  & .sidebar.right {
+    display: none;
+  }
+
+  & .center > article,
+  & .center > hr {
+    display: none;
+  }
+
+  & .page-header {
+    margin-top: 3rem;
+  }
+}
+
+.crypt-landing {
+  padding-right: 1.5rem;
+
+  @media all and ($mobile) {
+    padding-right: 0;
+  }
+}
+
+.crypt-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 2.75rem;
+  align-items: center;
+  animation: crypt-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @media all and not ($desktop) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.crypt-hero-mark {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--crypt-accent);
+  filter: drop-shadow(0 0 10px var(--crypt-glow));
+}
+
+.crypt-kicker {
+  margin: 0.4rem 0 1.8rem;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  color: var(--gray);
+  font-size: 1.15rem;
+}
+
+.crypt-hero-title {
+  font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+  line-height: 1.04;
+  font-weight: 400;
+  margin: 0.5rem 0 1.1rem;
+}
+
+:root[saved-theme="dark"] .crypt-hero-title {
+  background: linear-gradient(180deg, #ffffff 0%, #c9d2e4 55%, #8d9ab8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.crypt-hero-summary {
+  font-size: 1.08em;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+:root[saved-theme="light"] .crypt-hero-summary::first-letter,
+:root:not([saved-theme]) .crypt-hero-summary::first-letter {
+  float: left;
+  font-family: var(--headerFont);
+  font-size: 3.6em;
+  line-height: 0.8;
+  padding: 0.1em 0.1em 0 0;
+  color: var(--crypt-accent);
+}
+
+.crypt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  align-items: center;
+  margin-top: 1.4rem;
+}
+
+.crypt-btn {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--crypt-accent);
+  border-bottom: 1px solid var(--crypt-accent);
+
+  &::after {
+    content: " ☞";
+    font-style: normal;
+  }
+}
+
+.crypt-btn-quiet {
+  color: var(--gray);
+  border-bottom-color: var(--crypt-rule);
+
+  &::after {
+    content: "";
+  }
+}
+
+:root[saved-theme="dark"] .crypt-btn {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e7ecf5;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid #c9d2e466;
+  box-shadow:
+    inset 0 0 0 3px var(--light),
+    inset 0 0 0 4px #c9d2e433;
+  transition: box-shadow 0.3s ease;
+
+  &::after {
+    content: "";
+  }
+
+  &:hover {
+    box-shadow:
+      inset 0 0 0 3px var(--light),
+      inset 0 0 0 4px #c9d2e488,
+      0 0 28px #a9c2ff44;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-btn-quiet {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--gray);
+}
+
+.crypt-hero-figure {
+  margin: 0;
+  position: relative;
+  padding: 12px 12px 14px;
+  background: var(--crypt-card);
+  border: 1px solid var(--crypt-card-edge);
+  box-shadow: var(--crypt-shadow);
+  animation: crypt-rise 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    filter: var(--crypt-map-filter);
+  }
+
+  & figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+  }
+}
+
+:root[saved-theme="light"] .crypt-hero-figure,
+:root:not([saved-theme]) .crypt-hero-figure {
+  transform: rotate(1.3deg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 40%;
+    width: 110px;
+    height: 30px;
+    background: #e8dcc0cc;
+    transform: rotate(-3deg);
+    box-shadow: 0 1px 3px #0002;
+  }
+
+  & img {
+    mix-blend-mode: multiply;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-hero-figure::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(closest-side, #a9c2ff22, transparent);
+  z-index: -1;
+}
+
+.crypt-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 3.2rem;
+
+  @media all and not ($desktop) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.crypt-card {
+  display: block;
+  position: relative;
+  padding: 1.3rem 1.3rem 1.2rem;
+  color: inherit;
+  animation: crypt-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    background 0.25s ease,
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  &:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  &:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  & h3 {
+    margin: 0.2rem 0 0.3rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+
+  & p {
+    margin: 0;
+    color: var(--gray);
+    font-size: 0.95em;
+    line-height: 1.4;
+  }
+
+  & .crypt-card-count {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--crypt-accent);
+    font-size: 0.95rem;
+  }
+
+  & .crypt-card-emblem {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--crypt-accent);
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover .crypt-card-emblem {
+    opacity: 1;
+  }
+}
+
+:root[saved-theme="light"] .crypt-cards,
+:root:not([saved-theme]) .crypt-cards {
+  border-top: 1px solid var(--crypt-ink);
+  border-bottom: 1px solid var(--crypt-ink);
+
+  & .crypt-card {
+    border-right: 1px solid var(--crypt-rule);
+
+    &:last-child {
+      border-right: 0;
+    }
+
+    &:hover {
+      background: #d9c39a55;
+    }
+
+    @media all and not ($desktop) {
+      &:nth-child(2n) {
+        border-right: 0;
+      }
+
+      &:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--crypt-rule);
+      }
+    }
+  }
+}
+
+:root[saved-theme="dark"] .crypt-cards {
+  gap: 1.1rem;
+
+  & .crypt-card {
+    background: var(--crypt-card);
+    border: 1px solid var(--crypt-rule);
+
+    & h3 {
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    & .crypt-card-count {
+      font-family: var(--crypt-label);
+      font-style: normal;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: #c9d2e466;
+      box-shadow: 0 10px 40px -12px #a9c2ff55;
+    }
+  }
+}
+
+.crypt-section-title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  margin: 3rem 0 1rem;
+}
+
+:root[saved-theme="dark"] .crypt-section-title {
+  font-size: 0.85rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.crypt-timeline {
+  list-style: none;
+  display: flex;
+  margin: 0;
+  // top padding keeps the markers above the line from being clipped by overflow-x
+  padding: 1rem 0.2rem 0.6rem;
+  overflow-x: auto;
+
+  & li {
+    flex: 1 1 0;
+    min-width: 104px;
+    position: relative;
+    padding: 1.7rem 0.9rem 0.4rem 0;
+    border-top: 1px dashed var(--gray);
+
+    &::before {
+      content: "✕";
+      position: absolute;
+      top: -0.8rem;
+      left: -0.15rem;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    &.is-now::before {
+      color: var(--crypt-accent);
+      font-size: 1.3rem;
+      top: -1.05rem;
+    }
+  }
+
+  & a {
+    display: block;
+    color: inherit;
+  }
+
+  & .crypt-tl-n {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--crypt-accent);
+  }
+
+  & .crypt-tl-title {
+    display: block;
+    font-family: var(--headerFont);
+    font-size: 0.92rem;
+    line-height: 1.25;
+    color: var(--dark);
+  }
+
+  & a:hover .crypt-tl-title {
+    color: var(--crypt-accent);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-timeline li {
+  border-top: 1px solid var(--crypt-rule);
+
+  &::before {
+    content: "";
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--light);
+    border: 1px solid var(--gray);
+  }
+
+  &.is-now::before {
+    top: -5px;
+    background: #e7ecf5;
+    border-color: #e7ecf5;
+    box-shadow: 0 0 14px var(--crypt-glow);
+  }
+
+  & .crypt-tl-n {
+    font-family: var(--crypt-label);
+    font-style: normal;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+  }
+
+  & .crypt-tl-title {
+    font-family: var(--bodyFont);
+    font-size: 1.02rem;
+  }
+}
+
+.crypt-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+
+  @media all and ($mobile) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.crypt-desk {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dotted var(--crypt-rule);
+  }
+
+  & a {
+    font-family: var(--headerFont);
+    font-size: 1.1rem;
+    color: var(--dark);
+
+    &:hover {
+      color: var(--crypt-accent);
+    }
+  }
+
+  & span {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-desk a {
+  font-family: var(--bodyFont);
+  font-size: 1.15rem;
+}
+
+@keyframes crypt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crypt-hero,
+  .crypt-hero-figure,
+  .crypt-card {
+    animation: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 404
+// ---------------------------------------------------------------------------
+
+body[data-slug="404"] .page[data-frame="minimal"] {
+  & #quartz-body {
+    min-height: 80vh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  & article h1 {
+    font-size: 5rem;
+    font-weight: 400;
+    margin: 0;
+    color: var(--crypt-accent);
+  }
+
+  & article p {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.3rem;
+  }
+
+  & article a {
+    font-family: var(--headerFont);
+    color: var(--crypt-accent);
+  }
+}
+
+body[data-slug="404"] footer {
+  text-align: center;
+  margin: 0 auto;
+}
+
+// The hover anchor (#) after a heading is invisible until hover but still takes up room, which
+// pushed it onto an empty second line under long uppercase headings. Take it out of the flow.
+article :is(h2, h3, h4, h5, h6)[id] > a[role="anchor"] {
+  position: absolute;
+}
+
+// ---------------------------------------------------------------------------
+// Handouts: the note body becomes the physical document (parchment in both themes;
+// dark-on-light also reads best for longer text). DM callouts inside stay as-is.
+// ---------------------------------------------------------------------------
+
+.crypt-received {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  color: var(--gray);
+}
+
+body:has(.crypt-heading[data-kind="handout"]) article .markdown-preview-view {
+  --darkgray: #2a2017;
+  --dark: #22190f;
+  --gray: #6d5a42;
+  --crypt-accent: #8f2a1c;
+  --crypt-accent-soft: #8f2a1c66;
+  --crypt-rule: #bfa57a;
+  position: relative;
+  max-width: 62ch;
+  margin: 0.5rem 0 2rem;
+  padding: 2.4rem 2.6rem 2.2rem;
+  color: #2a2017;
+  font-family: "IM Fell English", "Spectral", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, #f6ecd4 40%, #e3cfa4 100%);
+  box-shadow:
+    0 1px 0 #0001,
+    0 24px 40px -18px #000a;
+  transform: rotate(-0.4deg);
+
+  & p,
+  & li,
+  & td {
+    color: #2a2017;
+    font-weight: 400;
+  }
+
+  & strong {
+    color: #22190f;
+  }
+
+  & h2,
+  & h3 {
+    color: #22190f;
+    font-family: "IM Fell English SC", Georgia, serif;
+    letter-spacing: 0.02em;
+    text-transform: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  // the drop cap and the "Source:" footer line don't belong on a document
+  & > .el-h1:first-child + .el-p > p::first-letter {
+    float: none;
+    font-size: inherit;
+    padding: 0;
+    color: inherit;
+    text-shadow: none;
+  }
+
+  // callouts and code on the paper always use the parchment palette, even in dark mode
+  & .callout {
+    --color: #8f2a1c;
+    --crypt-card: #fbf4e2;
+    --crypt-card-edge: #d9c6a0;
+    --crypt-shadow: 0 14px 22px -14px #4a321866;
+    font-family: "Spectral", Georgia, serif;
+    font-size: 0.95rem;
+    transform: rotate(0.4deg);
+  }
+
+  & code {
+    background: #e8dcc0;
+    color: #3b2e22;
+  }
+
+  @media all and ($mobile) {
+    padding: 1.6rem 1.4rem;
+    transform: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Player home page: the board (site/components/Board). Same board in both themes; it's an
+// object in the world. Tilts stay small and straighten on hover, text stays flat and dark on
+// paper, and on phones the notes stack flat with "clue" links instead of string.
+// ---------------------------------------------------------------------------
+
+.crypt-board {
+  --paper-ink: #2a2017;
+  --paper-mute: #6d5a42;
+  --paper-red: #8f2a1c;
+  margin: 0 0 2rem;
+  padding: 2rem clamp(1rem, 3vw, 2.4rem) 1.4rem;
+  border-radius: 4px;
+  color: #e8dcc8;
+  background:
+    radial-gradient(1000px 500px at 50% -10%, #3a2a1e 0%, transparent 60%),
+    repeating-linear-gradient(90deg, #1d1611 0 120px, #1a140f 120px 240px), #18120d;
+  box-shadow:
+    inset 0 0 0 10px #2b1f15,
+    inset 0 0 0 11px #4a3727,
+    inset 0 0 60px #000a,
+    0 30px 60px -30px #000;
+}
+
+.crypt-board-head {
+  text-align: center;
+  margin-bottom: 1.4rem;
+
+  & h1 {
+    margin: 0;
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height: 1;
+    color: #f1e3c4;
+    text-shadow:
+      0 2px 0 #000,
+      0 0 30px #ffb06633;
+  }
+
+  & p {
+    margin: 0.4rem 0 0;
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    color: #c8b392;
+    font-size: 1.1rem;
+  }
+
+  & .crypt-board-promise {
+    font-size: 0.95rem;
+    color: #e0a98f;
+  }
+}
+
+.crypt-board-pins {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 1.8rem 1.4rem;
+  padding: 1rem 0 0.6rem;
+  align-items: start;
+
+  & > .crypt-string {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+
+    & path {
+      fill: none;
+      stroke: #b3261e;
+      stroke-width: 2;
+      opacity: 0.8;
+      filter: drop-shadow(0 2px 2px #0008);
+      transition:
+        stroke-width 0.2s ease,
+        opacity 0.2s ease;
+    }
+
+    & path.is-lit {
+      stroke: #e0473b;
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+  }
+}
+
+.crypt-note {
+  // paper is light in both themes: point the theme's text colors at ink
+  --dark: #22190f;
+  --darkgray: #2a2017;
+  --gray: #6d5a42;
+  position: relative;
+  z-index: 1;
+  display: block;
+  grid-column: span 4;
+  padding: 1.3rem 1.4rem 1.2rem;
+  color: var(--paper-ink);
+  font-family: "Spectral", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  background: radial-gradient(ellipse at 50% 40%, #f6ecd4 40%, #e3cfa4 100%);
+  box-shadow:
+    0 2px 0 #0003,
+    0 22px 30px -14px #000c;
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  // the pin
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e05a4a, #7d1b12 70%);
+    box-shadow: 0 3px 4px #0007;
+    z-index: 2;
+  }
+
+  &:hover,
+  &:focus-within,
+  &.is-lit {
+    transform: rotate(0deg) translateY(-4px);
+    box-shadow:
+      0 2px 0 #0003,
+      0 30px 40px -14px #000;
+    z-index: 3;
+  }
+
+  &.is-lit {
+    outline: 2px solid #e0473b;
+    outline-offset: 4px;
+  }
+
+  & p,
+  & li {
+    color: var(--paper-ink);
+    font-weight: 400;
+  }
+
+  & strong {
+    color: #22190f;
+  }
+
+  & h2,
+  & h3 {
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    color: #22190f;
+    margin: 0.15rem 0 0.5rem;
+    line-height: 1.05;
+    text-transform: none;
+    letter-spacing: 0.01em;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  & h2 {
+    font-size: 1.9rem;
+  }
+
+  & h3 {
+    font-size: 1.4rem;
+  }
+
+  & p {
+    margin: 0 0 0.7rem;
+  }
+
+  & a {
+    color: var(--paper-red);
+  }
+}
+
+.crypt-note-label {
+  display: block;
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  color: var(--paper-red);
+  font-size: 0.95rem;
+}
+
+.crypt-note-go {
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  color: var(--paper-red);
+  border-bottom: 1px solid var(--paper-red);
+}
+
+.crypt-clipping {
+  grid-column: span 7;
+  background: radial-gradient(ellipse at 50% 40%, #f1ead8 40%, #dcd0b4 100%);
+
+  & h2 {
+    font-size: 2.1rem;
+  }
+}
+
+.crypt-card-here {
+  grid-column: span 5;
+}
+
+.crypt-index-card {
+  grid-column: span 7;
+  background:
+    linear-gradient(#f3ead600 0 2.6rem, transparent 2.6rem),
+    repeating-linear-gradient(#f5eedc 0 1.95rem, #b9c9d9 1.95rem calc(1.95rem + 1px)), #f5eedc;
+  border-top: 3px solid #c0544a;
+
+  & ol {
+    margin: 0;
+    padding-left: 1.3rem;
+  }
+
+  & li {
+    padding: 0.35rem 0 0.5rem;
+    border-bottom: 1px dashed #bfa57a;
+
+    & > a {
+      font-family: "IM Fell English", Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--paper-ink);
+
+      &:hover {
+        color: var(--paper-red);
+      }
+    }
+
+    & small {
+      display: block;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--paper-mute);
+    }
+  }
+}
+
+.crypt-clues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+
+  & .crypt-clue {
+    font-size: 0.78rem;
+    padding: 0 0.5rem;
+    border: 1px solid #b3261e88;
+    border-radius: 999px;
+    color: var(--paper-red);
+    background: #fff6;
+  }
+}
+
+.crypt-handout {
+  grid-column: span 5;
+  color: var(--paper-ink);
+
+  & h3 {
+    font-size: 1.3rem;
+  }
+
+  & img {
+    width: 100%;
+    display: block;
+    margin: 0.4rem 0 0;
+  }
+
+  & .crypt-handout-text {
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+
+  &:hover h3 {
+    color: var(--paper-red);
+  }
+}
+
+.crypt-polaroid {
+  grid-column: span 3;
+  padding: 0.6rem 0.6rem 0.9rem;
+  background: #f7f3ea;
+  text-align: center;
+
+  & img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    margin: 0 0 0.5rem;
+  }
+
+  & b {
+    display: block;
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: #22190f;
+  }
+
+  & span {
+    display: block;
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--paper-mute);
+  }
+}
+
+.crypt-pinned-map {
+  grid-column: span 5;
+  margin: 0;
+  padding: 0.8rem 0.8rem 1rem;
+
+  & img {
+    width: 100%;
+    display: block;
+    margin: 0;
+    filter: sepia(0.4) saturate(0.85);
+    mix-blend-mode: multiply;
+  }
+
+  & figcaption {
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--paper-mute);
+    margin-top: 0.4rem;
+  }
+}
+
+.crypt-overheard {
+  grid-column: span 7;
+
+  & p {
+    font-size: 0.98rem;
+  }
+}
+
+.crypt-board-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: 1.6rem 0 0.4rem;
+
+  & a {
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-size: 1.2rem;
+    color: #f1e3c4;
+    border-bottom: 1px solid #c8b39266;
+
+    &:hover {
+      color: #ffd9a8;
+      border-color: #ffd9a8;
+    }
+  }
+}
+
+@media all and not ($desktop) {
+  .crypt-board-pins > .crypt-note {
+    grid-column: span 6;
+  }
+
+  .crypt-board-pins > .crypt-polaroid {
+    grid-column: span 4;
+  }
+}
+
+@media all and ($mobile) {
+  .crypt-board-pins {
+    gap: 1.6rem;
+
+    & > .crypt-string {
+      display: none;
+    }
+
+    & > .crypt-note {
+      grid-column: span 12;
+      transform: none;
+    }
+
+    & > .crypt-polaroid {
+      grid-column: span 6;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crypt-note {
+    transition: none;
+  }
+}
+
+// Board notes are paper in both themes, so beat the dark theme's article heading rules
+// (uppercase, silver, flex rule line) with a more specific selector.
+:root[saved-theme] .crypt-board .crypt-note :is(h2, h3) {
+  display: block;
+  color: #22190f;
+  font-family: "IM Fell English SC", Georgia, serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[saved-theme] .crypt-board .crypt-note h2 {
+  font-size: 1.9rem;
+}
+
+:root[saved-theme] .crypt-board .crypt-clipping h2 {
+  font-size: 2.1rem;
+}
+
+:root[saved-theme] .crypt-board .crypt-note h3 {
+  font-size: 1.4rem;
+}
+
+// place maps pinned to the board (published places with a portrait image)
+a.crypt-pinned-map {
+  grid-column: span 4;
+
+  & img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  & .crypt-map-caption {
+    display: block;
+    text-align: center;
+    margin-top: 0.5rem;
+
+    & b {
+      display: block;
+      font-family: "IM Fell English SC", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.2rem;
+      color: #22190f;
+    }
+
+    & span {
+      display: block;
+      font-family: "IM Fell English", Georgia, serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--paper-mute);
+    }
+  }
+
+  &:hover .crypt-map-caption b {
+    color: var(--paper-red);
+  }
+}
+
+// keep handout art on the board to a thumbnail; the full image is on the handout's page
+.crypt-handout img {
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+// Player site: a link to a note that isn't published reads as plain text, not a dead link.
+:root[data-site="players"] a.internal.broken {
+  color: inherit;
+  background-image: none;
+  pointer-events: none;
+  cursor: text;
+  opacity: 1;
+}
+
+// DM site: sections under a "DM…" / "(secret)" heading and "DM:" lines (site/dmMarks.ts).
+// The player site removes these entirely.
+.crypt-dm-section {
+  position: relative;
+  margin: 1.6rem 0;
+  padding: 0.2rem 1.1rem 0.6rem;
+  border-left: 3px solid var(--crypt-accent);
+  background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--highlight) 10px 11px);
+
+  &::before {
+    content: "DM only";
+    position: absolute;
+    top: -0.75rem;
+    right: 0.8rem;
+    padding: 0 0.5rem;
+    font-family: var(--crypt-label);
+    font-size: 0.75rem;
+    letter-spacing: var(--crypt-label-spacing);
+    color: var(--crypt-accent);
+    background: var(--light);
+    border: 1px solid var(--crypt-accent-soft);
+    border-radius: 999px;
+  }
+}
+
+.crypt-dm-line {
+  background: var(--highlight);
+  box-shadow: -0.5rem 0 0 var(--highlight);
+  border-radius: 2px;
+}
+
+// Folder notes (Celestia/Celestia.md) list their folder underneath; hide it when nothing is in it
+// (on the player site the other notes in the folder usually aren't published).
+.page-listing:has(.section-ul:empty) {
+  display: none;
+}
+
+// "Join the table" (index.md `table:` = Owlbear Rodeo room link) and character sheet links
+// (a note's `sheet:` property). D&D Beyond and Owlbear refuse to be embedded in other sites,
+// so these open in a new tab; inside Owlbear (the wiki as an extension) the table link hides.
+.crypt-table-btn {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.5rem 1.1rem;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 1.1rem;
+  color: #1a120a !important;
+  background: linear-gradient(180deg, #f1e3c4, #d6bf94);
+  border-radius: 3px;
+  box-shadow:
+    0 2px 0 #0006,
+    0 8px 20px -8px #000;
+
+  &:hover {
+    background: linear-gradient(180deg, #fff1d4, #e3cba0);
+  }
+}
+
+:root[data-framed="true"] .crypt-table-btn {
+  display: none;
+}
+
+.crypt-sheet-link {
+  display: block;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  text-align: center;
+  font-family: var(--crypt-label);
+  font-size: 0.9rem;
+  letter-spacing: var(--crypt-label-spacing);
+  border: 1px solid var(--crypt-accent-soft);
+  border-radius: 3px;
+  color: var(--crypt-accent);
+
+  &:hover {
+    border-color: var(--crypt-accent);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-infobox .crypt-sheet-link {
+  margin: 0.2rem 0.9rem 0.9rem;
+}

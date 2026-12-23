@@ -1,0 +1,39 @@
+## Dragon's Crypt wiki (Quartz 5 site)
+
+A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the campaign "Shadows of the Silver Egg"; site title "Dragon's Crypt"). The vault is the only content source; never put campaign content in this repo. See `../Dragons-crypt/AGENTS.md` for vault conventions.
+
+### Commands
+- `npm run wiki`: build and serve at http://localhost:8080 with live reload (`-d ../Dragons-crypt`). Edits in the vault rebuild automatically. Changes to `quartz.ts`, `site/components/*` or `quartz.config.yaml` need a restart.
+- `npm run wiki:build`: one-off build into `public/`.
+- `npx tsc --noEmit`: type-checks `quartz.ts` and everything it imports (including `site/components`).
+
+### Where things live
+- `quartz.config.yaml`: site config. Theme colors and fonts, ignore patterns (`_archive`, `mcp`, `_templates`, `AGENTS.md`, `*.html`). `article-title`, `content-meta`, `og-image` and `cname` are disabled. Dates use frontmatter, then the filesystem (git dates are off; the vault repo is separate from this one).
+- `quartz.ts`: inserts the site components into `beforeBody` around the plugin layout.
+- `site/components/`: `ArticleHeading` (category eyebrow, title, epithet), `Infobox` (frontmatter + body facts + `S6:` session refs + backlink count), `Landing` (home page, rendered only on the `index` slug), `FontLoader` (extra Google fonts: IM Fell + Spectral for light, Literata for dark body text). `lib.ts` holds the folder→category map and the Session Log parser (`### Session N: Title`).
+- `quartz/styles/custom.scss`: the whole theme. Light mode is the "Cartographer's Journal", dark mode the "Silver Moon Tome". Theme tokens are `--crypt-*` variables at the top. Callout types: `dm`/`secret`, `handout`/`letter`, `readaloud`, `quote`. Pages whose `type` is `Handout` (vault `Handouts/`) render their body as a parchment sheet in both themes, keyed off `.crypt-heading[data-kind]`. Article body width is capped at 70ch.
+- `site/research-*.md`: research notes (hosting options; wiki-writing practice).
+- The home page settings note is `../Dragons-crypt/index.md` (`tagline`, `hero`, `heroCaption`).
+
+### Gotchas
+- Component plugins in v5 are npm packages; don't edit `node_modules/@quartz-community/*`. Local components go in `site/components` and are wired in `quartz.ts`.
+- Link restyling in `custom.scss` uses `:where(a.internal, a.external)` on purpose. Unlayered rules with higher specificity override card, chip and button padding.
+- Headless Chrome screenshots for visual checks: `--force-dark-mode --blink-settings=preferredColorScheme=0` for dark. Chrome's minimum window width is about 500px, so test "mobile" at 600px.
+
+### Player site (`npm run players`, http://localhost:8090)
+- Same project, second config: `quartz.config.players.yaml` extends `quartz.config.yaml` (`publishAssets: referenced`). The npm script sets `CRYPT_MODE=players` and `QUARTZ_CONFIG_PATH`, outputs to `public-players/`. Port 8081 is taken by OrbStack on this machine, hence 8090 / wsPort 3010.
+- `site/players.ts` (wired in `quartz.ts`, which the parse workers also load):
+  - `PlayerPublish` filter: only `publish: true` notes, plus `type: Handout` notes with `given: yes`.
+  - `StripDm` transformer (`stripDmText`): removes DM heading sections (heading text starts with `DM` or ends in `(secret)`/`(DM)`, up to the next heading of the same or higher level), `DM:` lines with their indented children, `> [!dm]`/`> [!secret]` callouts and `*Source: …*` lines before parsing (so they're absent from HTML, search and previews), and marks property images (`portrait`, `image`, `hero`) so `publishAssets: referenced` copies them.
+- `readSource` (lib.ts) also strips DM text in the player build, so infobox facts/session chips and board excerpts never read DM text.
+- `PlayerPublish` prints `⚠ Spoiler check` warnings for published pages mentioning `spoilerWords` from the vault's `index.md`.
+- DM site: `site/dmMarks.ts` (MarkDm) wraps DM heading sections in `.crypt-dm-section` and tags `DM:` lines `.crypt-dm-line`.
+- `site/components/Board.tsx` replaces `Landing` as the home page in the player build: clipping = newest `type: Recap` note (vault `Chronicle/`); index card = `type: Thread` notes (vault `Threads/`, `status`, `hint`, `clues` links) with red string to clue notes on the board; parchment = handouts (newest 3 plus any thread clue); polaroids = published characters with a `portrait`; header/location/situation/didYouKnow from `index.md`.
+- Core patch: `quartz/plugins/pageTypes/dispatcher.ts` re-emits `index` on every partial rebuild, since both home pages aggregate all notes. Re-apply after a Quartz upgrade.
+
+### Owlbear Rodeo / D&D Beyond
+- Neither can be embedded in our pages (both send `X-Frame-Options: SAMEORIGIN`; D&D Beyond also restricts `frame-src`). So: index.md `table:` (Owlbear room URL) shows a "Join the table" button on the board, and a note's `sheet:` property shows a "D&D Beyond sheet" link in its infobox. Both open a new tab.
+- The reverse works: `quartz/static/owlbear/manifest.json` makes the wiki an Owlbear Rodeo extension whose action popover loads the site root inside Owlbear. Needs the site hosted on HTTPS with `Access-Control-Allow-Origin: https://www.owlbear.rodeo` on the manifest (Cloudflare `_headers`). When framed, `FontLoader` sets `data-framed="true"` on <html> and the table button hides.
+
+### Not done yet (planned)
+- Hosting on a Cloudflare Worker (`*.workers.dev`) behind Cloudflare Access email one-time PIN; per-player notes in a Worker + D1.

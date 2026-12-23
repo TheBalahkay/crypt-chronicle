@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# Player-facing site. Same theme and plugins as quartz.config.yaml; run it with
+# `npm run players` (sets CRYPT_MODE=players, which turns on the publish filter and DM stripping
+# in quartz.ts and swaps the home page for the board).
+extends: ./quartz.config.yaml
+configuration:
+  baseUrl: localhost:8090
+  publishAssets: referenced

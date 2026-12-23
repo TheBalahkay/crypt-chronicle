@@ -1,0 +1,15 @@
+{
+  "name": "Dragon's Crypt Wiki",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "The party's board, handouts and notes for the Dragon's Crypt campaign.",
+  "author": "TheBalahkay",
+  "icon": "/static/owlbear/icon.svg",
+  "action": {
+    "title": "Dragon's Crypt Wiki",
+    "icon": "/static/owlbear/icon.svg",
+    "popover": "/",
+    "width": 760,
+    "height": 900
+  }
+}
