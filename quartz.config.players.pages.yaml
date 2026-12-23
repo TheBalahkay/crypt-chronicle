@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# The player site as deployed to GitHub Pages by .github/workflows/deploy-players.yml.
+# Same as quartz.config.players.yaml, with the public address instead of localhost.
+extends: ./quartz.config.players.yaml
+configuration:
+  baseUrl: thebalahkay.github.io/crypt-chronicle

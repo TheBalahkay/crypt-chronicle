@@ -1,0 +1,61 @@
+name: Deploy player site
+
+# Builds the player wiki from the private vault (TheBalahkay/Dragons-crypt) and publishes it to
+# GitHub Pages. Runs on pushes here, and when the vault's own workflow dispatches it after a push.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out the vault (private, read-only deploy key)
+        uses: actions/checkout@v7
+        with:
+          repository: TheBalahkay/Dragons-crypt
+          ssh-key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          path: vault
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # This repo is public, so its logs are too. Quartz's link warnings would list DM-only page
+      # names, so keep the log in a file and print only the summary (or errors on failure).
+      - name: Build the player site
+        env:
+          CRYPT_MODE: players
+          QUARTZ_CONFIG_PATH: quartz.config.players.pages.yaml
+        run: |
+          if node ./quartz/bootstrap-cli.mjs build -d vault -o public-players > build.log 2>&1; then
+            grep -E "^(Emitted|Done)" build.log
+          else
+            grep -iE "error|failed" build.log | head -20
+            exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public-players
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
