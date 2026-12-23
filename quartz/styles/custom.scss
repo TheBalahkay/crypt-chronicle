@@ -1434,7 +1434,9 @@ article :is(h2, h3, h4, h5, h6)[id] > a[role="anchor"] {
   color: var(--gray);
 }
 
-body:has(.crypt-heading[data-kind="handout"]) article .markdown-preview-view {
+// The page's own heading, not one inside a hover preview (.popover), or hovering a handout
+// link would turn the whole page into parchment.
+body:has(.crypt-heading[data-kind="handout"]:not(.popover *)) article .markdown-preview-view {
   --darkgray: #2a2017;
   --dark: #22190f;
   --gray: #6d5a42;

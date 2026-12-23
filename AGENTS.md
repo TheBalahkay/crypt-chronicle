@@ -4,9 +4,13 @@ A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the 
 
 ### Git
 - `origin` is the **private** repo `TheBalahkay/crypt-chronicle` (`git@github-personal:TheBalahkay/crypt-chronicle.git`), branch `main`. `upstream` is Quartz itself (`jackyzha0/quartz`, branch `v5`).
-- Commit as `Blake <158695522+TheBalahkay@users.noreply.github.com>` via `git -c user.name=... -c user.email=...`; never change git config. Push with `GIT_SSH_COMMAND="ssh -o IdentitiesOnly=yes -i ~/.ssh/keys/balahkay" git push origin main`. For `gh`, use `GH_TOKEN=$(gh auth token --user TheBalahkay)`, since the active gh account is a work account.
+- Commits use the personal identity from `~/repos/personal/.gitconfig` automatically (an `includeIf` in `~/.gitconfig`); never change git config. Push with `GIT_SSH_COMMAND="ssh -o IdentitiesOnly=yes -i ~/.ssh/keys/balahkay" git push origin main`. For `gh`, use `GH_TOKEN=$(gh auth token --user TheBalahkay)`, since the active gh account is a work account.
 - GitHub Actions is **disabled** on the repo; the inherited `.github/workflows` are Quartz's own CI (v5 branch, tags) and don't apply.
 - Quartz upgrades: `git fetch upstream` then merge a release tag, and re-apply the `dispatcher.ts` patch if it conflicts. Don't push tags.
+
+### For the DM
+- `EDITING.md` is the DM's own guide to changing the site (the edit-restart-check-push loop, where things live, recipes). Keep it current when you move or rename things it mentions.
+- `scripts/crypt.zsh` holds the DM's terminal shortcuts (`crypt-push`, `crypt-site-push`, `crypt-dm`, `crypt-players`, `crypt-status`, `bgit`), loaded from `~/.zshrc`.
 
 ### Commands
 - `npm run dm` (same as `npm run wiki`): build and serve at http://localhost:8080 with live reload (`-d ../Dragons-crypt`). Edits in the vault rebuild automatically. Changes to `quartz.ts`, `site/components/*` or `quartz.config.yaml` need a restart.
@@ -22,6 +26,7 @@ A Quartz v5.5.0 site that renders the Obsidian vault at `../Dragons-crypt` (the 
 - The home page settings note is `../Dragons-crypt/index.md` (`tagline`, `hero`, `heroCaption`).
 
 ### Gotchas
+- Hover previews (`.popover`) stay in the DOM after they close, so `body:has(...)` selectors must exclude them (`:not(.popover *)`). The handout parchment rule does; before that, hovering a handout link turned the whole page into parchment.
 - Component plugins in v5 are npm packages; don't edit `node_modules/@quartz-community/*`. Local components go in `site/components` and are wired in `quartz.ts`.
 - Link restyling in `custom.scss` uses `:where(a.internal, a.external)` on purpose. Unlayered rules with higher specificity override card, chip and button padding.
 - Headless Chrome screenshots for visual checks: `--force-dark-mode --blink-settings=preferredColorScheme=0` for dark. Chrome's minimum window width is about 500px, so test "mobile" at 600px.

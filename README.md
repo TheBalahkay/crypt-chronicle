@@ -13,6 +13,8 @@ There are two builds of the same vault:
 
 ## Running the sites
 
+**Shortcuts:** add `source ~/repos/personal/crypt-chronicle/scripts/crypt.zsh` to `~/.zshrc` for `crypt-dm`, `crypt-players`, `crypt-push` (commit and push your notes), `crypt-site-push` and `crypt-status`. The file explains each one.
+
 You need Node 22.22 or newer. The first time, install dependencies:
 
 ```sh
@@ -48,7 +50,7 @@ git add -A && git commit -m "Session 10 notes"
 git push
 ```
 
-(If git offers the wrong SSH key, push with the command in the vault's `AGENTS.md`.)
+(Or just `crypt-push "Session 10 notes"` from anywhere. If plain `git push` signs in as your work account, see "Pushing as TheBalahkay" below.)
 
 About two minutes later the player site is updated. Under the hood:
 
@@ -58,6 +60,10 @@ About two minutes later the player site is updated. Under the hood:
 Pushes to this repo (theme or component changes) redeploy too. To redeploy by hand, use **Actions → Deploy player site → Run workflow** on GitHub.
 
 The DM site isn't hosted: a free GitHub Pages site is always public, even from a private repo.
+
+## Changing the site
+
+A step-by-step guide to changing colors, fonts, the info box and the home pages, with recipes: [`EDITING.md`](EDITING.md).
 
 ## Writing notes
 
@@ -85,6 +91,19 @@ Patches to Quartz's own code, to re-check after upgrading Quartz:
 **Caching.** GitHub Pages tells browsers to reuse files for 10 minutes. The player site works around that: navigation always rechecks with the server, and a page opened from the cache checks whether a newer deploy exists and reloads itself if so.
 
 More detail for AI assistants and future you: `AGENTS.md`.
+
+## Pushing as TheBalahkay
+
+Commits in `~/repos/personal/` already use your personal name and email (an `includeIf` in `~/.gitconfig`). Pushing is the catch: the SSH agent offers your work key first, so GitHub sees the work account. The permanent fix is one line in `~/.ssh/config`, under `Host github-personal`:
+
+```
+Host github-personal
+  IdentityFile ~/.ssh/keys/balahkay
+  IdentitiesOnly yes
+  ...
+```
+
+Check it with `ssh -T github-personal`: it should say "Hi TheBalahkay!". After that, plain `git push` works in both repos, from the terminal or an editor. Until then, `crypt-push`, `crypt-site-push` and `bgit push` work around it.
 
 ## Upgrading Quartz
 
