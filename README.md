@@ -80,6 +80,9 @@ Patches to Quartz's own code, to re-check after upgrading Quartz:
 - `quartz/plugins/pageTypes/dispatcher.ts`: re-emits the home page on every rebuild.
 - `quartz/plugins/builtins/links.ts`: on the player site, links to unpublished notes become plain text.
 - `quartz/plugins/builtins/contentIndex.ts`: on the player site, the search index only lists links between published pages.
+- `quartz/components/scripts/util.ts` and `quartz/components/renderPage.tsx`: pages and the search index are always rechecked with the server, never reused from the browser cache.
+
+**Caching.** GitHub Pages tells browsers to reuse files for 10 minutes. The player site works around that: navigation always rechecks with the server, and a page opened from the cache checks whether a newer deploy exists and reloads itself if so.
 
 More detail for AI assistants and future you: `AGENTS.md`.
 

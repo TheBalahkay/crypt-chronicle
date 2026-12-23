@@ -29,6 +29,38 @@ export function assetUrl(slug: FullSlug, raw: string): string {
   return `${pathToRoot(slug)}/${slugifyFilePath(p as FilePath)}`
 }
 
+/** Identifies this build of the site; pages compare it with the server's to spot a newer deploy. */
+const BUILD_ID = (process.env.GITHUB_SHA ?? String(Date.now())).slice(0, 12)
+
+/**
+ * Player site: GitHub Pages lets browsers reuse a page for 10 minutes, so a page opened from
+ * the cache (or a tab left open) can be older than the last deploy. This script is bundled
+ * into prescript-<hash>.js, and BUILD_ID changes that hash on every build, so the prescript
+ * file a page names identifies its build. On load, and on later navigations at most once a
+ * minute, re-fetch the current page from the server; if it names a different prescript (a
+ * newer deploy, or the page is gone), reload once. Navigations themselves already revalidate
+ * (fetchCanonical patch).
+ */
+const STALE_CHECK = `
+    window.cryptBuild = "${BUILD_ID}";
+    let cryptChecked = 0;
+    const cryptPrescript = (html) => html?.match(/prescript-[0-9a-f]+\\.js/)?.[0];
+    // this code runs inside prescript-<hash>.js, so the running script names this page's build
+    const cryptMine = cryptPrescript(document.currentScript?.src);
+    document.addEventListener("nav", async () => {
+      if (Date.now() - cryptChecked < 60000) return;
+      cryptChecked = Date.now();
+      try {
+        const mine = cryptMine;
+        const res = await fetch(location.href.split("#")[0], { cache: "no-cache" });
+        const live = cryptPrescript(await res.text());
+        if (mine && live && live !== mine && sessionStorage.getItem("cryptReloadedFor") !== live) {
+          sessionStorage.setItem("cryptReloadedFor", live);
+          location.reload();
+        }
+      } catch {}
+    });`
+
 const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
 
@@ -36,7 +68,7 @@ const FONT_HREF =
 export const FontLoader = () => {
   const C: QuartzComponent = () => null
   C.beforeDOMLoaded = `
-    ${isPlayerBuild ? 'document.documentElement.dataset.site = "players";' : ""}
+    ${isPlayerBuild ? 'document.documentElement.dataset.site = "players";' + STALE_CHECK : ""}
     // dark (the Silver Moon Tome) is the default until someone picks a theme with the toggle
     if (!localStorage.getItem("theme")) {
       localStorage.setItem("theme", "dark");

@@ -33,6 +33,10 @@ export function removeAllChildren(node: HTMLElement) {
 const canonicalRegex = /<link rel="canonical" href="([^"]*)">/
 
 export async function fetchCanonical(url: URL, init?: RequestInit): Promise<Response> {
+  // Dragon's Crypt patch: always check with the server (a cheap 304 when nothing changed), so
+  // navigating, prefetching and link previews never show a page older than the last deploy.
+  // GitHub Pages lets browsers reuse any file for 10 minutes otherwise. Re-apply after upgrades.
+  init = { cache: "no-cache", ...init }
   const res = await fetch(`${url}`, init)
   if (!res.headers.get("content-type")?.startsWith("text/html")) {
     return res
