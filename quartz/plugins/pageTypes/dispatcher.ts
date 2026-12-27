@@ -535,7 +535,7 @@ export const PageTypeDispatcher: QuartzEmitterPlugin<Partial<DispatcherOptions>>
         changedSlugs.add(slug)
       }
 
-      // Dragon's Crypt: the home page (Landing / Board) is built from every note, so re-emit it
+      // Dragon's Crypt: the home page (DmHomePage / PlayerHomePage) is built from every note, so re-emit it
       // whenever any note changes during `--serve`.
       if (changedSlugs.size > 0 && currentSlugs.has("index" as FullSlug)) {
         changedSlugs.add("index")

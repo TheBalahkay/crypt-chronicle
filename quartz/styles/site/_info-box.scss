@@ -1,0 +1,239 @@
+// Info box: the portrait and facts box on character, place and lore pages
+// Component: site/components/InfoBox.tsx
+//
+// The HTML it styles:
+//
+//   <aside class="crypt-infobox">                 the box
+//     <div class="crypt-infobox-portrait">        the picture frame
+//       <img>                                     the portrait (or an icon if there's none)
+//     <div class="crypt-infobox-name">            the name under the picture
+//     <dl> <dt>Race</dt> <dd>Fairy</dd> …         the rows
+//     <div class="crypt-infobox-sessions">        "First seen · Session 3" and the chips
+//     <a class="crypt-sheet-link">                "D&D Beyond sheet" (_table-and-sheet-links.scss)
+//     <div class="crypt-infobox-foot">            "Linked from 6 notes"
+//
+// Order in this file: the box and its parts, its phone layout, then the light and dark themes.
+
+@use "../variables.scss" as *;
+
+.crypt-infobox {
+  // On desktop the box floats at the right edge, and the text wraps around it.
+  float: right;
+  clear: right;
+  width: 270px;
+  margin: 0.2rem 0 1.5rem 2rem;
+  padding: 12px;
+  position: relative;
+  z-index: 1;
+  background: var(--crypt-card);
+  border: 1px solid var(--crypt-card-edge);
+  box-shadow: var(--crypt-shadow);
+  font-size: 0.95rem;
+
+  // The portrait's frame: square on desktop
+  & .crypt-infobox-portrait {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--crypt-card-edge);
+    color: var(--crypt-accent);
+
+    // The portrait image itself, filling the frame and cropped to fit
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+    }
+
+    // The icon shown when there's no portrait
+    & .emblem {
+      width: 48%;
+      filter: drop-shadow(0 0 18px var(--crypt-glow));
+    }
+  }
+
+  // The name under the portrait
+  & .crypt-infobox-name {
+    font-family: var(--headerFont);
+    text-align: center;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    padding: 0.7rem 0 0.4rem;
+    color: var(--dark);
+    border-bottom: 3px double var(--crypt-rule);
+  }
+
+  // The rows: <dt> is the label ("Race"), <dd> the value ("Fairy"), side by side
+  & dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: 0;
+  }
+
+  & dt,
+  & dd {
+    margin: 0;
+    padding: 0.45rem 0.3rem;
+    border-bottom: 1px dotted var(--crypt-rule);
+  }
+
+  & dt {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    padding-right: 0.9rem;
+  }
+
+  & dd {
+    color: var(--dark);
+  }
+
+  // "First seen · Session 3" and its session chips
+  & .crypt-infobox-sessions {
+    padding: 0.7rem 0.3rem 0.2rem;
+  }
+
+  & .crypt-infobox-label {
+    display: block;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    margin-bottom: 0.4rem;
+  }
+
+  // "Linked from 6 notes"
+  & .crypt-infobox-foot {
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.3rem 0;
+    border-top: 1px dotted var(--crypt-rule);
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    font-size: 0.9em;
+  }
+
+  // On phones: full width above the text, portrait on top. A full-width square portrait would
+  // fill the screen, so it's cropped wider than tall, keeping the top (faces) in view.
+  // This comes last in the box so it wins over the desktop rules above.
+  @media all and ($mobile) {
+    float: none;
+    width: auto;
+    margin: 0 0 1.5rem;
+
+    & .crypt-infobox-portrait {
+      aspect-ratio: 4 / 3;
+    }
+
+    & .crypt-infobox-portrait img {
+      object-position: center 20%;
+    }
+  }
+}
+
+// Session chips ("S6", "Session 6"): here and in the page heading
+.crypt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.crypt-chip {
+  font-family: var(--bodyFont);
+  font-size: 0.85rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--crypt-rule);
+  border-radius: 999px;
+  color: var(--crypt-accent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--crypt-accent);
+    box-shadow: 0 0 12px -2px var(--crypt-accent-soft);
+  }
+}
+
+// Light theme: a card pinned to the page, slightly turned, with a pin at the top
+:root[saved-theme="light"] .crypt-infobox,
+:root:not([saved-theme]) .crypt-infobox {
+  transform: rotate(0.6deg);
+
+  // the pin
+  &::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #9aa0a6, #3e4246);
+    box-shadow: 0 3px 4px #0005;
+  }
+
+  // hatched paper behind the icon when there's no portrait
+  & .crypt-infobox-portrait {
+    background: repeating-linear-gradient(45deg, transparent 0 6px, #6d5a4214 6px 7px);
+    color: var(--crypt-ink);
+  }
+}
+
+// Dark theme: a moonlit plate, edge to edge, with small capitals for labels
+:root[saved-theme="dark"] .crypt-infobox {
+  padding: 0;
+
+  & .crypt-infobox-portrait {
+    border: 0;
+    border-bottom: 1px solid var(--crypt-rule);
+    background: radial-gradient(circle at 50% 45%, #2b3d72 0%, #121a30 70%);
+    color: #e7ecf5;
+  }
+
+  & .crypt-infobox-name {
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--crypt-rule);
+    padding: 0.9rem;
+  }
+
+  // Centre the label inside a full-height cell. With align-self the label's cell shrinks, and
+  // its rule no longer lines up with the value's when the value wraps to two lines.
+  & dt {
+    font-family: var(--crypt-label);
+    font-style: normal;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+  }
+
+  & dt,
+  & dd {
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid #2a355366;
+  }
+
+  & .crypt-infobox-sessions,
+  & .crypt-infobox-foot {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  & .crypt-infobox-foot {
+    padding-bottom: 0.8rem;
+    border-top: 0;
+  }
+}
+
+// "Deceased" and "Departed" in the Status row
+dd.crypt-status-deceased,
+dd.crypt-status-departed {
+  color: var(--crypt-dead);
+}

@@ -23,20 +23,38 @@ If you break something, `git diff` shows what you changed and `git checkout -- <
 
 ## Where things live
 
-| You want to change… | File |
-|---|---|
-| Colors, fonts, spacing, anything visual | `quartz/styles/custom.scss` |
-| Base colors and fonts Quartz uses everywhere | `quartz.config.yaml` → `theme` |
-| Page heading (eyebrow, title, epithet, "When") | `site/components/index.tsx` → `ArticleHeading` |
-| Info box (portrait, rows, session chips) | `site/components/index.tsx` → `Infobox` |
-| DM home page | `site/components/index.tsx` → `Landing` |
-| Player home page (story so far + the board) | `site/components/Board.tsx` |
-| Folder → label and icon ("Villain", skull) | `site/components/lib.ts` → `CATEGORIES` |
-| The little icons | `site/components/Emblem.tsx` |
-| What players can see, and DM-text stripping | `site/players.ts` |
-| Which components appear, and where | `quartz.ts` |
+Each part of the page has one component (the markup) and one stylesheet (the look), named after what you see:
 
-`custom.scss` is split into labelled sections (`// Theme tokens`, `// Left sidebar`, `// Infobox`, `// Player home page`…). Search for the section name to jump to it.
+| On the page | Markup | Styles (`quartz/styles/site/`) |
+|---|---|---|
+| Colors and fonts for both themes | | `_theme.scss` |
+| Background, body text | | `_page.scss` |
+| Left sidebar; the header bar on phones | | `_left-sidebar-and-mobile-header.scss` |
+| Page heading (label, title, epithet, "When") | `site/components/PageHeading.tsx` | `_page-heading.scss` |
+| Text: headings, lists, tables, links | | `_article-text.scss` |
+| Callouts (`> [!dm]`, `> [!handout]`…) | | `_callouts.scss` |
+| Info box (portrait, rows, session chips) | `site/components/InfoBox.tsx` | `_info-box.scss` |
+| DM home page | `site/components/DmHomePage.tsx` | `_dm-home-page.scss` |
+| Player home page (story so far, the board) | `site/components/PlayerHomePage.tsx` | `_player-home-page.scss` |
+| Handout pages as parchment | | `_handouts.scss` |
+| "Join the table", character sheet links | | `_table-and-sheet-links.scss` |
+| Fonts, dark by default, stale-page reload | `site/components/SiteScripts.tsx` | |
+| Folder → label and icon ("Villain", skull) | `site/helpers/categories.ts` | |
+| The little icons | `site/components/Emblem.tsx` | |
+| What players can see, and DM-text stripping | `site/players.ts` | |
+| Which components appear, and where | `quartz.ts` | |
+| Base colors and fonts Quartz uses everywhere | `quartz.config.yaml` → `theme` | |
+
+`quartz/styles/custom.scss` lists the stylesheets in the order they load. Every component and stylesheet starts with a comment saying what it covers (the components and the info box also sketch their layout), so read the top of a file first.
+
+`site/helpers/` holds the shared pieces: reading a note and its properties (`notes.ts`), the Session Log (`sessionLog.ts`), links in properties (`links.tsx`) and markdown to text (`markdownText.ts`).
+
+### Words you'll see in the code
+
+- **page**: the note being shown. **allNotes**: every note on the site.
+- **properties**: a note's frontmatter (`race:`, `portrait:`, `publish:`).
+- **page address**: the note's path on the site, like `characters/villains/malthus`. Quartz calls it a *slug*.
+- **markdown**: the note's text as written in Obsidian.
 
 ## How the styles work
 
@@ -49,7 +67,7 @@ If you break something, `git diff` shows what you changed and `git checkout -- <
 
 A rule without either applies to both.
 
-**Theme tokens.** The first section of `custom.scss` defines variables like `--crypt-accent` (link and highlight color) and `--crypt-card` (card background), once for light and once for dark. Change a token and every place that uses it changes. Quartz's own colors (`--light`, `--dark`, `--gray`, `--secondary`, …) come from `quartz.config.yaml`.
+**Theme tokens.** `_theme.scss` defines variables like `--crypt-accent` (link and highlight color) and `--crypt-card` (card background), once for light and once for dark. Change a token and every place that uses it changes. Quartz's own colors (`--light`, `--dark`, `--gray`, `--secondary`, …) come from `quartz.config.yaml`.
 
 **Mobile.** Phone-only rules go inside:
 
@@ -57,24 +75,52 @@ A rule without either applies to both.
 @media all and ($mobile) { … }   // narrower than 800px
 ```
 
-**Finding the right selector.** In Chrome, right-click the thing you want to change → **Inspect**. The Elements panel shows its classes (our own all start with `crypt-`) and, on the right, which rules style it and from which line. You can edit values there to try them live, then copy the winner into `custom.scss`.
+Put them *after* the desktop rules they change. When two rules are equally specific, the later one wins, and a media query doesn't make a rule more specific.
+
+**Order matters.** Files load in the order listed in `custom.scss`, and within a file, later rules beat earlier ones. If your change does nothing, Inspect the element: Chrome strikes through the rules that lost.
+
+**Finding the right selector.** In Chrome, right-click the thing you want to change → **Inspect**. The Elements panel shows its classes (our own all start with `crypt-`) and, on the right, the rules that style it. Those line numbers point into the built CSS file, not yours, so search `quartz/styles/site/` for the class name instead (`Cmd+Shift+F` in VS Code). You can edit values in Chrome to try them live, then copy the winner into the matching file.
 
 ## Recipes
 
+### Worked example: the portrait on phones
+
+On phones, the info box's portrait sits on top of the box, cropped wider than tall. To change that:
+
+1. Right-click the portrait on your phone-width page → **Inspect**. The image is inside `<div class="crypt-infobox-portrait">`.
+2. The table above says the info box is styled in `quartz/styles/site/_info-box.scss`. The comment at its top maps each class to what it is.
+3. The phone layout is the block starting `// On phones:` at the end of `.crypt-infobox`:
+   ```scss
+   @media all and ($mobile) {
+     float: none;              // don't float beside the text
+     width: auto;              // full width
+     margin: 0 0 1.5rem;
+
+     & .crypt-infobox-portrait {
+       aspect-ratio: 4 / 3;    // ← 1 makes it square again; 3 / 4 makes it tall
+     }
+
+     & .crypt-infobox-portrait img {
+       object-position: center 20%;   // which part of the picture stays in view when cropped
+     }
+   }
+   ```
+4. Restart, then check a page with a portrait (Celestia) and one without (a place) at phone width, in both themes.
+
 ### Change the accent color
 
-In `custom.scss`, under `// Theme tokens`, change `--crypt-accent` (and `--crypt-accent-soft`, the same color with transparency) in the light block, the dark block, or both. Links, bullets, chips and drop caps follow.
+In `quartz/styles/site/_theme.scss`, change `--crypt-accent` (and `--crypt-accent-soft`, the same color with transparency) in the light block, the dark block, or both. Links, bullets, chips and drop caps follow.
 
 ### Change a font
 
-Fonts load from Google Fonts. In `site/components/index.tsx`, `FONT_HREF` lists the families. Add yours there (copy the family part of the URL from fonts.google.com), then use it in `custom.scss`, for example `--bodyFont: "Literata", Georgia, serif;` in the dark theme block.
+Fonts load from Google Fonts. In `site/components/SiteScripts.tsx`, `GOOGLE_FONTS_URL` lists the families. Add yours there (copy the family part of the URL from fonts.google.com), then use it in `_theme.scss`, for example `--bodyFont: "Literata", Georgia, serif;` in the dark theme block.
 
 ### Make the info box show another property
 
-In `site/components/index.tsx`, add the property name to `INFOBOX_KEYS`, in the order you want it shown. Any note with that property in its frontmatter now gets a row:
+In `site/components/InfoBox.tsx`, add the property name to `INFO_BOX_ROWS`, in the order you want it shown. Any note with that property in its frontmatter now gets a row:
 
 ```ts
-const INFOBOX_KEYS = [
+const INFO_BOX_ROWS = [
   "race",
   "class",
   "rank",    // ← new: shows "Rank" for notes that set `rank:`
@@ -86,17 +132,17 @@ Values like `"[[Kor'ak'Zhal]]"` become links automatically.
 
 ### Give a folder its own label and icon
 
-In `site/components/lib.ts`, add a line to `CATEGORIES`. More specific folders go first, because the first match wins:
+In `site/helpers/categories.ts`, add a line to `CATEGORIES`. More specific folders go first, because the first match wins:
 
 ```ts
-["lore/events/", { label: "Event", emblem: "scroll", infobox: true }],
+["lore/events/", { label: "Event", icon: "scroll", hasInfoBox: true }],
 ```
 
-`label` is the small word above the title, `emblem` is the icon when there's no portrait (`shield`, `skull`, `crown`, `flame`, `leaf`, `gem`, `banner`, `scroll`, `egg`, `tower`), and `infobox: false` hides the info box for that folder.
+`label` is the small word above the title, `icon` is shown when there's no portrait (`shield`, `skull`, `crown`, `flame`, `leaf`, `gem`, `banner`, `scroll`, `egg`, `tower`), and `hasInfoBox: false` hides the info box for that folder.
 
 ### Change the player home page
 
-`site/components/Board.tsx` builds it top to bottom: the story-so-far section, then the board's header, the clipping, "Where we stand", loose threads, handouts, photos, maps and "Did you know". Each piece is one block in the `return (…)`. To reorder them, move the blocks. To change how many handouts or photos it shows, change the numbers in `.slice(0, 7)` and `.slice(0, 4)` near the top.
+`site/components/PlayerHomePage.tsx` builds it top to bottom. The comment at the top lists every piece and which note or property it comes from, and each piece is one block in the `return (…)`, marked with a `{/* … */}` comment. To reorder them, move the blocks. To change how many handouts, photos or maps it shows, change `MOST_HANDOUTS`, `MOST_PHOTOS` or `MOST_MAPS` near the top.
 
 ### Change text the site writes itself
 
@@ -132,5 +178,6 @@ Once, on this Mac:
 ## Going further
 
 - Quartz's own documentation: https://quartz.jzhao.xyz/ (the `docs/` folder in this repo is a local copy).
-- The components are [Preact](https://preactjs.com/) written as TSX: HTML-like markup inside TypeScript. Each component is a function that receives the current page (`fileData`) and every page on the site (`allFiles`) and returns markup.
+- The components are [Preact](https://preactjs.com/) written as TSX: HTML-like markup inside TypeScript. Each component is a function that receives the current page and every note on the site, and returns markup. Quartz names those `fileData` and `allFiles`; our components rename them `page` and `allNotes` on the first line.
+- `site/research-human-readable-code.md` explains why the code is laid out this way.
 - `AGENTS.md` has the detailed technical notes kept for AI assistants. It's also a good map for you.

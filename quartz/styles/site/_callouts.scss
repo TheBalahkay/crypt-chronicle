@@ -1,0 +1,90 @@
+// Callouts: > [!dm], > [!handout], > [!readaloud] and Obsidian's defaults
+
+.callout {
+  border-radius: 2px;
+  border: 1px solid var(--crypt-card-edge);
+  border-left: 3px solid var(--color, var(--crypt-accent));
+  background: var(--crypt-card);
+  box-shadow: var(--crypt-shadow);
+  padding: 0.2rem 1.2rem;
+
+  & .callout-title {
+    font-family: var(--crypt-label);
+    letter-spacing: var(--crypt-label-spacing);
+    text-transform: var(--crypt-label-case);
+    font-size: 0.95rem;
+  }
+
+  & .callout-title-inner {
+    font-weight: 400;
+  }
+}
+
+.callout[data-callout="dm"],
+.callout[data-callout="secret"] {
+  --color: #8f2a1c;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>');
+  position: relative;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, #8f2a1c0c 10px 11px), var(--crypt-card);
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    top: -0.7rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #c2483a, #7d1b12 70%);
+    box-shadow:
+      inset 0 -3px 6px #0005,
+      0 2px 4px #0004;
+  }
+}
+
+:root[saved-theme="dark"] .callout[data-callout="dm"],
+:root[saved-theme="dark"] .callout[data-callout="secret"] {
+  --color: #e7a3a3;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, #e7a3a30d 10px 11px), var(--crypt-card);
+}
+
+.callout[data-callout="handout"],
+.callout[data-callout="letter"] {
+  --color: #6d5a42;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>');
+  transform: rotate(-0.5deg);
+  border-left-width: 1px;
+
+  & .callout-content {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.15em;
+  }
+}
+
+:root[saved-theme="dark"] .callout[data-callout="handout"],
+:root[saved-theme="dark"] .callout[data-callout="letter"] {
+  --color: #c9d2e4;
+  transform: none;
+}
+
+.callout[data-callout="readaloud"] {
+  --color: #5d6f3a;
+  --callout-icon: url('data:image/svg+xml; utf8, <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>');
+  border: 1px solid var(--color);
+  outline: 1px solid var(--color);
+  outline-offset: 3px;
+  margin: 1.6rem 4px;
+}
+
+:root[saved-theme="dark"] .callout[data-callout="readaloud"] {
+  --color: #a7e3c3;
+}
+
+.callout[data-callout="quote"] .callout-content {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.2em;
+}

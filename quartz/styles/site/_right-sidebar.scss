@@ -1,0 +1,33 @@
+// Right sidebar: graph, table of contents, backlinks
+
+.right.sidebar {
+  & h3 {
+    font-family: var(--crypt-label);
+    letter-spacing: var(--crypt-label-spacing);
+    text-transform: var(--crypt-label-case);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  & .graph-outer {
+    border: 1px solid var(--crypt-rule);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--light) 60%, transparent);
+  }
+
+  & .backlinks ul li a,
+  & .toc a {
+    font-weight: var(--crypt-body-weight);
+    color: var(--gray);
+
+    &:hover {
+      color: var(--crypt-accent);
+    }
+  }
+}
+
+footer {
+  opacity: 0.6;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+}

@@ -1,0 +1,514 @@
+// DM home page: latest session, map, section cards, timeline
+// Component: site/components/DmHomePage.tsx
+// The buttons (.crypt-btn) are also used on the player home page.
+
+@use "../variables.scss" as *;
+
+body[data-slug="index"] {
+  & .page > #quartz-body {
+    @media all and ($desktop) {
+      grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr);
+      grid-template-areas:
+        "grid-sidebar-left grid-header"
+        "grid-sidebar-left grid-center"
+        "grid-sidebar-left grid-footer";
+    }
+  }
+
+  & .sidebar.right {
+    display: none;
+  }
+
+  & .center > article,
+  & .center > hr {
+    display: none;
+  }
+
+  & .page-header {
+    margin-top: 3rem;
+  }
+}
+
+.crypt-landing {
+  padding-right: 1.5rem;
+
+  @media all and ($mobile) {
+    padding-right: 0;
+  }
+}
+
+.crypt-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 2.75rem;
+  align-items: center;
+  animation: crypt-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @media all and not ($desktop) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.crypt-hero-mark {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--crypt-accent);
+  filter: drop-shadow(0 0 10px var(--crypt-glow));
+}
+
+.crypt-kicker {
+  margin: 0.4rem 0 1.8rem;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  color: var(--gray);
+  font-size: 1.15rem;
+}
+
+.crypt-hero-title {
+  font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+  line-height: 1.04;
+  font-weight: 400;
+  margin: 0.5rem 0 1.1rem;
+}
+
+:root[saved-theme="dark"] .crypt-hero-title {
+  background: linear-gradient(180deg, #ffffff 0%, #c9d2e4 55%, #8d9ab8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.crypt-hero-summary {
+  font-size: 1.08em;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+:root[saved-theme="light"] .crypt-hero-summary::first-letter,
+:root:not([saved-theme]) .crypt-hero-summary::first-letter {
+  float: left;
+  font-family: var(--headerFont);
+  font-size: 3.6em;
+  line-height: 0.8;
+  padding: 0.1em 0.1em 0 0;
+  color: var(--crypt-accent);
+}
+
+.crypt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  align-items: center;
+  margin-top: 1.4rem;
+}
+
+.crypt-btn {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--crypt-accent);
+  border-bottom: 1px solid var(--crypt-accent);
+
+  &::after {
+    content: " ☞";
+    font-style: normal;
+  }
+}
+
+.crypt-btn-quiet {
+  color: var(--gray);
+  border-bottom-color: var(--crypt-rule);
+
+  &::after {
+    content: "";
+  }
+}
+
+:root[saved-theme="dark"] .crypt-btn {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e7ecf5;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid #c9d2e466;
+  box-shadow:
+    inset 0 0 0 3px var(--light),
+    inset 0 0 0 4px #c9d2e433;
+  transition: box-shadow 0.3s ease;
+
+  &::after {
+    content: "";
+  }
+
+  &:hover {
+    box-shadow:
+      inset 0 0 0 3px var(--light),
+      inset 0 0 0 4px #c9d2e488,
+      0 0 28px #a9c2ff44;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-btn-quiet {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--gray);
+}
+
+.crypt-hero-figure {
+  margin: 0;
+  position: relative;
+  padding: 12px 12px 14px;
+  background: var(--crypt-card);
+  border: 1px solid var(--crypt-card-edge);
+  box-shadow: var(--crypt-shadow);
+  animation: crypt-rise 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    filter: var(--crypt-map-filter);
+  }
+
+  & figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+  }
+}
+
+:root[saved-theme="light"] .crypt-hero-figure,
+:root:not([saved-theme]) .crypt-hero-figure {
+  transform: rotate(1.3deg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 40%;
+    width: 110px;
+    height: 30px;
+    background: #e8dcc0cc;
+    transform: rotate(-3deg);
+    box-shadow: 0 1px 3px #0002;
+  }
+
+  & img {
+    mix-blend-mode: multiply;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-hero-figure::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(closest-side, #a9c2ff22, transparent);
+  z-index: -1;
+}
+
+.crypt-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 3.2rem;
+
+  @media all and not ($desktop) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.crypt-card {
+  display: block;
+  position: relative;
+  padding: 1.3rem 1.3rem 1.2rem;
+  color: inherit;
+  animation: crypt-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    background 0.25s ease,
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  &:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  &:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  & h3 {
+    margin: 0.2rem 0 0.3rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+
+  & p {
+    margin: 0;
+    color: var(--gray);
+    font-size: 0.95em;
+    line-height: 1.4;
+  }
+
+  & .crypt-card-count {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--crypt-accent);
+    font-size: 0.95rem;
+  }
+
+  & .crypt-card-emblem {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--crypt-accent);
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover .crypt-card-emblem {
+    opacity: 1;
+  }
+}
+
+:root[saved-theme="light"] .crypt-cards,
+:root:not([saved-theme]) .crypt-cards {
+  border-top: 1px solid var(--crypt-ink);
+  border-bottom: 1px solid var(--crypt-ink);
+
+  & .crypt-card {
+    border-right: 1px solid var(--crypt-rule);
+
+    &:last-child {
+      border-right: 0;
+    }
+
+    &:hover {
+      background: #d9c39a55;
+    }
+
+    @media all and not ($desktop) {
+      &:nth-child(2n) {
+        border-right: 0;
+      }
+
+      &:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--crypt-rule);
+      }
+    }
+  }
+}
+
+:root[saved-theme="dark"] .crypt-cards {
+  gap: 1.1rem;
+
+  & .crypt-card {
+    background: var(--crypt-card);
+    border: 1px solid var(--crypt-rule);
+
+    & h3 {
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    & .crypt-card-count {
+      font-family: var(--crypt-label);
+      font-style: normal;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: #c9d2e466;
+      box-shadow: 0 10px 40px -12px #a9c2ff55;
+    }
+  }
+}
+
+.crypt-section-title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  margin: 3rem 0 1rem;
+}
+
+:root[saved-theme="dark"] .crypt-section-title {
+  font-size: 0.85rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.crypt-timeline {
+  list-style: none;
+  display: flex;
+  margin: 0;
+  // top padding keeps the markers above the line from being clipped by overflow-x
+  padding: 1rem 0.2rem 0.6rem;
+  overflow-x: auto;
+
+  & li {
+    flex: 1 1 0;
+    min-width: 104px;
+    position: relative;
+    padding: 1.7rem 0.9rem 0.4rem 0;
+    border-top: 1px dashed var(--gray);
+
+    &::before {
+      content: "✕";
+      position: absolute;
+      top: -0.8rem;
+      left: -0.15rem;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    &.is-now::before {
+      color: var(--crypt-accent);
+      font-size: 1.3rem;
+      top: -1.05rem;
+    }
+  }
+
+  & a {
+    display: block;
+    color: inherit;
+  }
+
+  & .crypt-tl-n {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--crypt-accent);
+  }
+
+  & .crypt-tl-title {
+    display: block;
+    font-family: var(--headerFont);
+    font-size: 0.92rem;
+    line-height: 1.25;
+    color: var(--dark);
+  }
+
+  & a:hover .crypt-tl-title {
+    color: var(--crypt-accent);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-timeline li {
+  border-top: 1px solid var(--crypt-rule);
+
+  &::before {
+    content: "";
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--light);
+    border: 1px solid var(--gray);
+  }
+
+  &.is-now::before {
+    top: -5px;
+    background: #e7ecf5;
+    border-color: #e7ecf5;
+    box-shadow: 0 0 14px var(--crypt-glow);
+  }
+
+  & .crypt-tl-n {
+    font-family: var(--crypt-label);
+    font-style: normal;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+  }
+
+  & .crypt-tl-title {
+    font-family: var(--bodyFont);
+    font-size: 1.02rem;
+  }
+}
+
+.crypt-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+
+  @media all and ($mobile) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.crypt-desk {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dotted var(--crypt-rule);
+  }
+
+  & a {
+    font-family: var(--headerFont);
+    font-size: 1.1rem;
+    color: var(--dark);
+
+    &:hover {
+      color: var(--crypt-accent);
+    }
+  }
+
+  & span {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--gray);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-desk a {
+  font-family: var(--bodyFont);
+  font-size: 1.15rem;
+}
+
+@keyframes crypt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crypt-hero,
+  .crypt-hero-figure,
+  .crypt-card {
+    animation: none;
+  }
+}

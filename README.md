@@ -79,8 +79,9 @@ How to shape notes, keep secrets out of the player site, and use the templates i
 | `quartz.ts` | Wires the site components and the player-build filters into Quartz |
 | `site/players.ts` | Player build: the `publish` filter, DM-text stripping, the spoiler check |
 | `site/dmMarks.ts` | DM site: outlines DM-only sections |
-| `site/components/` | Page heading, info box, DM home page (`index.tsx`) and the player board (`Board.tsx`) |
-| `quartz/styles/custom.scss` | The whole theme: light "Cartographer's Journal", dark "Silver Moon Tome" (the default) |
+| `site/components/` | One file per part of the page: `PageHeading`, `InfoBox`, `DmHomePage`, `PlayerHomePage`, `SiteScripts` |
+| `site/helpers/` | Shared pieces: notes and properties, the Session Log, folder categories, links |
+| `quartz/styles/site/` | The theme, one file per part of the page (loaded in order by `quartz/styles/custom.scss`): light "Cartographer's Journal", dark "Silver Moon Tome" (the default) |
 
 Patches to Quartz's own code, to re-check after upgrading Quartz:
 - `quartz/plugins/pageTypes/dispatcher.ts`: re-emits the home page on every rebuild.

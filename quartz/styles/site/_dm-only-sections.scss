@@ -1,0 +1,33 @@
+// DM site only: DM sections and DM: lines are outlined
+// Marked by site/dmMarks.ts. The player site removes these entirely.
+
+// DM site: sections under a "DM…" / "(secret)" heading and "DM:" lines (site/dmMarks.ts).
+// The player site removes these entirely.
+.crypt-dm-section {
+  position: relative;
+  margin: 1.6rem 0;
+  padding: 0.2rem 1.1rem 0.6rem;
+  border-left: 3px solid var(--crypt-accent);
+  background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--highlight) 10px 11px);
+
+  &::before {
+    content: "DM only";
+    position: absolute;
+    top: -0.75rem;
+    right: 0.8rem;
+    padding: 0 0.5rem;
+    font-family: var(--crypt-label);
+    font-size: 0.75rem;
+    letter-spacing: var(--crypt-label-spacing);
+    color: var(--crypt-accent);
+    background: var(--light);
+    border: 1px solid var(--crypt-accent-soft);
+    border-radius: 999px;
+  }
+}
+
+.crypt-dm-line {
+  background: var(--highlight);
+  box-shadow: -0.5rem 0 0 var(--highlight);
+  border-radius: 2px;
+}

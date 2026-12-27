@@ -1,0 +1,10 @@
+// Player site only
+
+// Player site: a link to a note that isn't published reads as plain text, not a dead link.
+:root[data-site="players"] a.internal.broken {
+  color: inherit;
+  background-image: none;
+  pointer-events: none;
+  cursor: text;
+  opacity: 1;
+}

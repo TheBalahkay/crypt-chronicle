@@ -1,0 +1,47 @@
+// "Join the table" on the player home page, and "D&D Beyond sheet" in the info box
+
+// "Join the table" (index.md `table:` = Owlbear Rodeo room link) and character sheet links
+// (a note's `sheet:` property). D&D Beyond and Owlbear refuse to be embedded in other sites,
+// so these open in a new tab; inside Owlbear (the wiki as an extension) the table link hides.
+.crypt-table-btn {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.5rem 1.1rem;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 1.1rem;
+  color: #1a120a !important;
+  background: linear-gradient(180deg, #f1e3c4, #d6bf94);
+  border-radius: 3px;
+  box-shadow:
+    0 2px 0 #0006,
+    0 8px 20px -8px #000;
+
+  &:hover {
+    background: linear-gradient(180deg, #fff1d4, #e3cba0);
+  }
+}
+
+:root[data-framed="true"] .crypt-table-btn {
+  display: none;
+}
+
+.crypt-sheet-link {
+  display: block;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  text-align: center;
+  font-family: var(--crypt-label);
+  font-size: 0.9rem;
+  letter-spacing: var(--crypt-label-spacing);
+  border: 1px solid var(--crypt-accent-soft);
+  border-radius: 3px;
+  color: var(--crypt-accent);
+
+  &:hover {
+    border-color: var(--crypt-accent);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-infobox .crypt-sheet-link {
+  margin: 0.2rem 0.9rem 0.9rem;
+}

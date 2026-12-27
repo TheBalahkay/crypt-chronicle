@@ -1,0 +1,7 @@
+// Folder pages
+
+// Folder notes (Celestia/Celestia.md) list their folder underneath; hide it when nothing is in it
+// (on the player site the other notes in the folder usually aren't published).
+.page-listing:has(.section-ul:empty) {
+  display: none;
+}

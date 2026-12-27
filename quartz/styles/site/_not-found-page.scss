@@ -1,0 +1,33 @@
+// The 404 page
+
+body[data-slug="404"] .page[data-frame="minimal"] {
+  & #quartz-body {
+    min-height: 80vh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  & article h1 {
+    font-size: 5rem;
+    font-weight: 400;
+    margin: 0;
+    color: var(--crypt-accent);
+  }
+
+  & article p {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.3rem;
+  }
+
+  & article a {
+    font-family: var(--headerFont);
+    color: var(--crypt-accent);
+  }
+}
+
+body[data-slug="404"] footer {
+  text-align: center;
+  margin: 0 auto;
+}

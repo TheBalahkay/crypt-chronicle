@@ -1,0 +1,104 @@
+// Page heading: label, status, title, epithet
+// Component: site/components/PageHeading.tsx
+
+.breadcrumb-container {
+  font-family: var(--crypt-italic);
+  font-style: italic;
+
+  & a {
+    font-weight: 400;
+    color: var(--gray);
+    background: none;
+  }
+
+  & p {
+    color: var(--crypt-rule);
+  }
+}
+
+:root[saved-theme="dark"] .breadcrumb-container {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.crypt-heading {
+  margin: 0.4rem 0 1.4rem;
+
+  & .article-title {
+    margin: 0.15rem 0 0;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    line-height: 1;
+    font-weight: 400;
+    color: var(--dark);
+  }
+}
+
+:root[saved-theme="dark"] .crypt-heading .article-title {
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #ffffff 0%, #c9d2e4 55%, #8d9ab8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.crypt-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  margin: 0;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--crypt-accent);
+}
+
+:root[saved-theme="dark"] .crypt-eyebrow {
+  font-family: var(--crypt-label);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.crypt-status {
+  font-style: normal;
+  font-family: var(--crypt-label);
+  font-size: 0.75em;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+
+.crypt-status-deceased,
+.crypt-status-departed {
+  color: var(--crypt-dead);
+}
+
+.crypt-status-at-large {
+  color: var(--crypt-accent);
+}
+
+.crypt-epithet {
+  margin: 0.35rem 0 0;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--gray);
+}
+
+// "When" / "Received in" and its session chips
+.crypt-received {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  font-family: var(--crypt-italic);
+  font-style: italic;
+  color: var(--gray);
+}

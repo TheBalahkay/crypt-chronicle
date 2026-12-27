@@ -1,0 +1,164 @@
+// Article text: headings, paragraphs, lists, tables, images, links
+
+article {
+  & h2 {
+    font-size: 1.9rem;
+    font-weight: 400;
+    margin-top: 2.4rem;
+  }
+
+  & h3 {
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+  }
+
+  & h4 {
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+
+  // drop cap on a note's opening paragraph
+  & .markdown-preview-view > .el-h1:first-child + .el-p > p::first-letter,
+  & .markdown-preview-view > .el-p:first-child > p::first-letter {
+    float: left;
+    font-family: var(--headerFont);
+    font-size: 4.1em;
+    line-height: 0.8;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--crypt-accent);
+    text-shadow: 0 0 18px var(--crypt-accent-soft);
+  }
+
+  & hr {
+    border: 0;
+    height: 1.6rem;
+    margin: 2rem 0;
+    background: none;
+    text-align: center;
+    overflow: visible;
+
+    &::after {
+      content: "~ ❦ ~";
+      color: var(--crypt-accent);
+      letter-spacing: 0.5em;
+      font-size: 0.95rem;
+    }
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.4rem;
+  }
+
+  & li::marker {
+    color: var(--crypt-accent);
+  }
+
+  & table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.95em;
+
+    & th {
+      font-family: var(--crypt-label);
+      font-weight: 400;
+      letter-spacing: var(--crypt-label-spacing);
+      text-align: left;
+      border-bottom: 2px solid var(--crypt-rule);
+      padding: 0.45rem 0.7rem;
+    }
+
+    & td {
+      border-bottom: 1px dotted var(--crypt-rule);
+      padding: 0.45rem 0.7rem;
+      vertical-align: top;
+    }
+  }
+
+  & blockquote:not(.callout) {
+    border-left: 2px solid var(--crypt-accent);
+    margin-left: 0;
+    padding: 0.2rem 0 0.2rem 1.2rem;
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    font-size: 1.12em;
+  }
+
+  & img {
+    border-radius: 2px;
+    max-width: 100%;
+  }
+
+  & img[data-crypt-portrait] {
+    display: none;
+  }
+}
+
+:root[saved-theme="light"] article h2,
+:root:not([saved-theme]) article h2 {
+  text-align: left;
+}
+
+:root[saved-theme="dark"] article h2 {
+  font-size: 1.35rem;
+  color: #e7ecf5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--crypt-rule), transparent);
+  }
+}
+
+:root[saved-theme="dark"] article h3 {
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dark);
+}
+
+// Links: no pill background, an ink underline instead.
+// :where() keeps this at zero specificity so card, chip and button padding still apply.
+:where(a.internal, a.external) {
+  background: none;
+  padding: 0;
+  font-weight: 400;
+  color: var(--crypt-accent);
+  background-image: linear-gradient(var(--crypt-accent-soft), var(--crypt-accent-soft));
+  background-size: 100% 1px;
+  background-position: 0 95%;
+  background-repeat: no-repeat;
+  transition:
+    color 0.2s ease,
+    text-shadow 0.2s ease;
+
+  &:hover {
+    color: var(--crypt-accent);
+    text-shadow: 0 0 10px var(--crypt-accent-soft);
+  }
+}
+
+.crypt-landing a,
+.crypt-infobox a,
+.explorer a,
+.page-title a,
+.breadcrumb-container a,
+.backlinks a,
+.toc a,
+.tag-link,
+.crypt-chip {
+  background-image: none !important;
+}
+
+// The hover anchor (#) after a heading is invisible until hover but still takes up room, which
+// pushed it onto an empty second line under long uppercase headings. Take it out of the flow.
+article :is(h2, h3, h4, h5, h6)[id] > a[role="anchor"] {
+  position: absolute;
+}

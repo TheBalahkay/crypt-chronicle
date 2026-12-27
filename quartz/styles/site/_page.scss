@@ -1,0 +1,46 @@
+// The page: background, body text, line length
+
+body {
+  background-color: var(--light);
+  background-image: var(--crypt-bg);
+  background-attachment: fixed;
+  font-size: var(--crypt-body-size);
+  font-weight: var(--crypt-body-weight);
+  line-height: 1.65;
+  color: var(--darkgray);
+}
+
+p,
+li,
+td {
+  font-weight: var(--crypt-body-weight);
+}
+
+strong,
+.page article p > strong {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+::selection {
+  background: var(--textHighlight);
+}
+
+// Readable measure: keep body lines around 50-75 characters (Baymard / WCAG 1.4.8).
+article .markdown-preview-view {
+  max-width: 70ch;
+}
+
+:root[saved-theme="dark"] body {
+  line-height: 1.75;
+}
+
+:root[saved-theme="dark"] article p,
+:root[saved-theme="dark"] article li {
+  letter-spacing: 0.005em;
+}
+
+// Notes start with "# Title", which repeats the page heading.
+.markdown-preview-view > .el-h1:first-child {
+  display: none;
+}

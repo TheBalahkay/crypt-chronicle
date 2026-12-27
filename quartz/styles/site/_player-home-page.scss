@@ -1,0 +1,520 @@
+// Player home page: the story so far, and the board
+// Component: site/components/PlayerHomePage.tsx
+// The board looks the same in both themes, since it's an object in the world. Notes tilt a
+// little and straighten on hover. On phones the notes stack and the red string is hidden.
+
+@use "../variables.scss" as *;
+
+// The story so far: the opening of the campaign summary, above the board.
+.crypt-story {
+  max-width: 70ch;
+  margin: 0.5rem 0 2.4rem;
+  animation: crypt-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  & .crypt-note-label {
+    font-family: var(--crypt-italic);
+    font-style: italic;
+    color: var(--crypt-accent);
+    margin: 0;
+  }
+
+  & h1 {
+    font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+    line-height: 1.05;
+    font-weight: 400;
+    margin: 0.3rem 0 1rem;
+  }
+
+  & p {
+    font-size: 1.06em;
+  }
+
+  & .crypt-btn {
+    display: inline-block;
+    margin-top: 0.6rem;
+  }
+}
+
+:root[saved-theme="dark"] .crypt-story {
+  & .crypt-note-label {
+    font-family: var(--crypt-label);
+    font-style: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  & h1 {
+    background: linear-gradient(180deg, #ffffff 0%, #c9d2e4 55%, #8d9ab8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.crypt-board {
+  --paper-ink: #2a2017;
+  --paper-mute: #6d5a42;
+  --paper-red: #8f2a1c;
+  margin: 0 0 2rem;
+  padding: 2rem clamp(1rem, 3vw, 2.4rem) 1.4rem;
+  border-radius: 4px;
+  color: #e8dcc8;
+  background:
+    radial-gradient(1000px 500px at 50% -10%, #3a2a1e 0%, transparent 60%),
+    repeating-linear-gradient(90deg, #1d1611 0 120px, #1a140f 120px 240px), #18120d;
+  box-shadow:
+    inset 0 0 0 10px #2b1f15,
+    inset 0 0 0 11px #4a3727,
+    inset 0 0 60px #000a,
+    0 30px 60px -30px #000;
+}
+
+.crypt-board-head {
+  text-align: center;
+  margin-bottom: 1.4rem;
+
+  & h1 {
+    margin: 0;
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height: 1;
+    color: #f1e3c4;
+    text-shadow:
+      0 2px 0 #000,
+      0 0 30px #ffb06633;
+  }
+
+  & p {
+    margin: 0.4rem 0 0;
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    color: #c8b392;
+    font-size: 1.1rem;
+  }
+
+  & .crypt-board-promise {
+    font-size: 0.95rem;
+    color: #e0a98f;
+  }
+}
+
+.crypt-board-pins {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 1.8rem 1.4rem;
+  padding: 1rem 0 0.6rem;
+  align-items: start;
+
+  & > .crypt-string {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+
+    & path {
+      fill: none;
+      stroke: #b3261e;
+      stroke-width: 2;
+      opacity: 0.8;
+      filter: drop-shadow(0 2px 2px #0008);
+      transition:
+        stroke-width 0.2s ease,
+        opacity 0.2s ease;
+    }
+
+    & path.is-lit {
+      stroke: #e0473b;
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+  }
+}
+
+.crypt-note {
+  // paper is light in both themes: point the theme's text colors at ink
+  --dark: #22190f;
+  --darkgray: #2a2017;
+  --gray: #6d5a42;
+  position: relative;
+  z-index: 1;
+  display: block;
+  grid-column: span 4;
+  padding: 1.3rem 1.4rem 1.2rem;
+  color: var(--paper-ink);
+  font-family: "Spectral", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  background: radial-gradient(ellipse at 50% 40%, #f6ecd4 40%, #e3cfa4 100%);
+  box-shadow:
+    0 2px 0 #0003,
+    0 22px 30px -14px #000c;
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  // the pin
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e05a4a, #7d1b12 70%);
+    box-shadow: 0 3px 4px #0007;
+    z-index: 2;
+  }
+
+  &:hover,
+  &:focus-within,
+  &.is-lit {
+    transform: rotate(0deg) translateY(-4px);
+    box-shadow:
+      0 2px 0 #0003,
+      0 30px 40px -14px #000;
+    z-index: 3;
+  }
+
+  &.is-lit {
+    outline: 2px solid #e0473b;
+    outline-offset: 4px;
+  }
+
+  & p,
+  & li {
+    color: var(--paper-ink);
+    font-weight: 400;
+  }
+
+  & strong {
+    color: #22190f;
+  }
+
+  & h2,
+  & h3 {
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    color: #22190f;
+    margin: 0.15rem 0 0.5rem;
+    line-height: 1.05;
+    text-transform: none;
+    letter-spacing: 0.01em;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  & h2 {
+    font-size: 1.9rem;
+  }
+
+  & h3 {
+    font-size: 1.4rem;
+  }
+
+  & p {
+    margin: 0 0 0.7rem;
+  }
+
+  & a {
+    color: var(--paper-red);
+  }
+}
+
+.crypt-note-label {
+  display: block;
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  color: var(--paper-red);
+  font-size: 0.95rem;
+}
+
+.crypt-note-go {
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  color: var(--paper-red);
+  border-bottom: 1px solid var(--paper-red);
+}
+
+.crypt-clipping {
+  grid-column: span 7;
+  background: radial-gradient(ellipse at 50% 40%, #f1ead8 40%, #dcd0b4 100%);
+
+  & h2 {
+    font-size: 2.1rem;
+  }
+}
+
+.crypt-card-here {
+  grid-column: span 5;
+}
+
+.crypt-index-card {
+  grid-column: span 7;
+  background:
+    linear-gradient(#f3ead600 0 2.6rem, transparent 2.6rem),
+    repeating-linear-gradient(#f5eedc 0 1.95rem, #b9c9d9 1.95rem calc(1.95rem + 1px)), #f5eedc;
+  border-top: 3px solid #c0544a;
+
+  & ol {
+    margin: 0;
+    padding-left: 1.3rem;
+  }
+
+  & li {
+    padding: 0.35rem 0 0.5rem;
+    border-bottom: 1px dashed #bfa57a;
+
+    & > a {
+      font-family: "IM Fell English", Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--paper-ink);
+
+      &:hover {
+        color: var(--paper-red);
+      }
+    }
+
+    & small {
+      display: block;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--paper-mute);
+    }
+  }
+}
+
+.crypt-clues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+
+  & .crypt-clue {
+    font-size: 0.78rem;
+    padding: 0 0.5rem;
+    border: 1px solid #b3261e88;
+    border-radius: 999px;
+    color: var(--paper-red);
+    background: #fff6;
+  }
+}
+
+.crypt-handout {
+  grid-column: span 5;
+  color: var(--paper-ink);
+
+  & h3 {
+    font-size: 1.3rem;
+  }
+
+  & img {
+    width: 100%;
+    display: block;
+    margin: 0.4rem 0 0;
+  }
+
+  & .crypt-handout-text {
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+
+  &:hover h3 {
+    color: var(--paper-red);
+  }
+}
+
+.crypt-polaroid {
+  grid-column: span 3;
+  padding: 0.6rem 0.6rem 0.9rem;
+  background: #f7f3ea;
+  text-align: center;
+
+  & img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    margin: 0 0 0.5rem;
+  }
+
+  & b {
+    display: block;
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: #22190f;
+  }
+
+  & span {
+    display: block;
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--paper-mute);
+  }
+}
+
+.crypt-pinned-map {
+  grid-column: span 5;
+  margin: 0;
+  padding: 0.8rem 0.8rem 1rem;
+
+  & img {
+    width: 100%;
+    display: block;
+    margin: 0;
+    filter: sepia(0.4) saturate(0.85);
+    mix-blend-mode: multiply;
+  }
+
+  & figcaption {
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--paper-mute);
+    margin-top: 0.4rem;
+  }
+}
+
+.crypt-overheard {
+  grid-column: span 7;
+
+  & p {
+    font-size: 0.98rem;
+  }
+}
+
+.crypt-board-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: 1.6rem 0 0.4rem;
+
+  & a {
+    font-family: "IM Fell English SC", Georgia, serif;
+    font-size: 1.2rem;
+    color: #f1e3c4;
+    border-bottom: 1px solid #c8b39266;
+
+    &:hover {
+      color: #ffd9a8;
+      border-color: #ffd9a8;
+    }
+  }
+}
+
+@media all and not ($desktop) {
+  .crypt-board-pins > .crypt-note {
+    grid-column: span 6;
+  }
+
+  .crypt-board-pins > .crypt-polaroid {
+    grid-column: span 4;
+  }
+}
+
+@media all and ($mobile) {
+  .crypt-board-pins {
+    gap: 1.6rem;
+
+    & > .crypt-string {
+      display: none;
+    }
+
+    & > .crypt-note {
+      grid-column: span 12;
+      transform: none;
+    }
+
+    & > .crypt-polaroid {
+      grid-column: span 6;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crypt-note {
+    transition: none;
+  }
+}
+
+// Board notes are paper in both themes, so beat the dark theme's article heading rules
+// (uppercase, silver, flex rule line) with a more specific selector.
+:root[saved-theme] .crypt-board .crypt-note :is(h2, h3) {
+  display: block;
+  color: #22190f;
+  font-family: "IM Fell English SC", Georgia, serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[saved-theme] .crypt-board .crypt-note h2 {
+  font-size: 1.9rem;
+}
+
+:root[saved-theme] .crypt-board .crypt-clipping h2 {
+  font-size: 2.1rem;
+}
+
+:root[saved-theme] .crypt-board .crypt-note h3 {
+  font-size: 1.4rem;
+}
+
+// place maps pinned to the board (published places with a portrait image)
+a.crypt-pinned-map {
+  grid-column: span 4;
+
+  & img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  & .crypt-map-caption {
+    display: block;
+    text-align: center;
+    margin-top: 0.5rem;
+
+    & b {
+      display: block;
+      font-family: "IM Fell English SC", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.2rem;
+      color: #22190f;
+    }
+
+    & span {
+      display: block;
+      font-family: "IM Fell English", Georgia, serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--paper-mute);
+    }
+  }
+
+  &:hover .crypt-map-caption b {
+    color: var(--paper-red);
+  }
+}
+
+// keep handout art on the board to a thumbnail; the full image is on the handout's page
+.crypt-handout img {
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center top;
+}

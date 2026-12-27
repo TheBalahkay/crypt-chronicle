@@ -1,6 +1,9 @@
-import type { Emblem as EmblemName } from "./lib"
+// The line-drawn icons: one per category (see site/helpers/categories.ts), shown in the info
+// box when a page has no portrait, and the spark on the DM home page.
 
-const PATHS: Record<EmblemName, string[]> = {
+import type { IconName } from "../helpers/categories"
+
+const PATHS: Record<IconName, string[]> = {
   shield: ["M24 6 8 12v11c0 10 7 17 16 20 9-3 16-10 16-20V12L24 6Z", "M24 15v18M17 22h14"],
   skull: [
     "M24 7c-8.3 0-14 5.6-14 13.2 0 4.6 2.2 8 5.4 9.8V36h17.2v-6c3.2-1.8 5.4-5.2 5.4-9.8C38 12.6 32.3 7 24 7Z",
@@ -29,7 +32,7 @@ const PATHS: Record<EmblemName, string[]> = {
   tower: ["M14 42V18l-3-3V8h5v4h4V8h8v4h4V8h5v7l-3 3v24H14Z", "M21 42v-8a3 3 0 0 1 6 0v8M22 22h4"],
 }
 
-export function Emblem({ name, class: cls }: { name: EmblemName; class?: string }) {
+export function Emblem({ name, class: cls }: { name: IconName; class?: string }) {
   return (
     <svg
       class={cls ?? "emblem"}
