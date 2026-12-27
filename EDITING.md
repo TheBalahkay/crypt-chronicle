@@ -42,6 +42,7 @@ Each part of the page has one component (the markup) and one stylesheet (the loo
 | Folder → label and icon ("Villain", skull) | `site/helpers/categories.ts` | |
 | The little icons | `site/components/Emblem.tsx` | |
 | What players can see, and DM-text stripping | `site/players.ts` | |
+| Interactive maps: pin links, secret layers off the player site | `site/maps.ts` | (the maps plugin's own styles) |
 | Which components appear, and where | `quartz.ts` | |
 | Base colors and fonts Quartz uses everywhere | `quartz.config.yaml` → `theme` | |
 

@@ -24,11 +24,16 @@ export const PlayerPublish: QuartzFilterPluginInstance = {
   name: "CryptPlayerPublish",
   shouldPublish(ctx, [, vfile]) {
     const fm = (vfile.data.frontmatter ?? {}) as Record<string, unknown>
-    const publish =
-      truthy(fm.publish) || (String(fm.type ?? "").toLowerCase() === "handout" && truthy(fm.given))
+    const publish = isPublishedForPlayers(fm)
     if (publish) warnSpoilers(ctx.argv.directory, vfile)
     return publish
   },
+}
+
+/** The rule above, for a note's properties: `publish: true`, or a handout with `given: yes`. */
+export function isPublishedForPlayers(properties: Record<string, unknown>): boolean {
+  const isHandout = String(properties.type ?? "").toLowerCase() === "handout"
+  return truthy(properties.publish) || (isHandout && truthy(properties.given))
 }
 
 let spoilerWords: string[] | undefined
@@ -49,14 +54,20 @@ function loadSpoilerWords(contentDir: string): string[] {
 
 /** Print a build warning when a published page mentions a spoiler word (DM text is already gone). */
 function warnSpoilers(contentDir: string, vfile: VFile) {
-  const words = loadSpoilerWords(contentDir)
-  if (words.length === 0) return
   const fm = (vfile.data.frontmatter ?? {}) as Record<string, unknown>
-  const haystack = `${fm.title ?? ""} ${vfile.data.text ?? ""}`.toLowerCase()
+  warnIfSpoilers(
+    contentDir,
+    `"${vfile.data.relativePath}"`,
+    `${fm.title ?? ""} ${vfile.data.text ?? ""}`,
+  )
+}
+
+/** Print a build warning when `text`, which players will see, mentions a spoiler word. */
+export function warnIfSpoilers(contentDir: string, where: string, text: string) {
+  const words = loadSpoilerWords(contentDir)
+  const haystack = text.toLowerCase()
   const hits = words.filter((w) => haystack.includes(w.toLowerCase()))
-  if (hits.length > 0) {
-    console.warn(`⚠ Spoiler check: "${vfile.data.relativePath}" mentions ${hits.join(", ")}`)
-  }
+  if (hits.length > 0) console.warn(`⚠ Spoiler check: ${where} mentions ${hits.join(", ")}`)
 }
 
 /** A heading that starts a DM-only section: "## DM", "## DM notes", "### Who she is (secret)". */

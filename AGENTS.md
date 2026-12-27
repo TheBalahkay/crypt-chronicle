@@ -61,6 +61,14 @@ Rules from `site/research-human-readable-code.md`; follow them for every change:
 - Theme: `SiteScripts` sets dark as the default when nothing is in `localStorage.theme`, and sets `data-scrolled` on `<html>` for the mobile header (a full-width frosted bar at z-index 50 in `_left-sidebar-and-mobile-header.scss`).
 - Visual checks: playwright-core with the installed Chrome works (`executablePath: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, `isMobile` at 390px); keep it outside this repo.
 
+### Interactive maps (TTRPG Tools - Maps)
+- The vault's Obsidian plugin **TTRPG Tools - Maps** (id `zoom-map`) stores pins in `<image>.markers.json` (or inline, `storage: note`). The Quartz plugin `@quartz-community/obsidian-plugin-ttrpg-tools-maps` (an exact-pinned npm dependency, so `npm ci` installs it on CI; not in `quartz.lock.json`) turns each ```zoommap block into a `<div data-qz-ttrpg-map-data=… data-qz-ttrpg-map-cfg=…>` holding the **whole** marker file, and its emitter copies every base, overlay and sticker image.
+- `site/maps.ts` (`MapPins`, pushed last in `quartz.ts`, so it runs after the plugin's transformer, order 55) rewrites both attributes and `file.data.ttrpgMaps`:
+  - Both builds: a pin's `link` (`[[Note#Heading]]` or `Note`) becomes `resolvedHref` (relative URL). The plugin doesn't resolve links itself.
+  - Player build: removes layers, draw layers, text layers and overlays whose name matches `DM_HEADING` (starts with "DM", ends in "(DM)"/"(secret)"), the pins and drawings on them, and their images from `resolvedImageUrls` (so the emitter doesn't copy them); drops links to unpublished notes (`isPublishedForPlayers`); runs the spoiler check on tooltips and layer/overlay names.
+- Plugin bug (1.0.4): the map's `pointerdown` handler captures the pointer, so clicks never reach pin links. `letMapPinsBeClicked` in `SiteScripts.tsx` stops `pointerdown` on `.zm-marker-link` in the capture phase. Re-check after upgrading the plugin.
+- Test with a scratch vault in /tmp (a note with a ```zoommap block, an image and a `.markers.json` with a secret layer), build both sites, and grep the page for the secret tooltips.
+
 ### Owlbear Rodeo / D&D Beyond
 - Neither can be embedded in our pages (both send `X-Frame-Options: SAMEORIGIN`; D&D Beyond also restricts `frame-src`). So: index.md `table:` (Owlbear room URL) shows a "Join the table" button on the board, and a note's `sheet:` property shows a "D&D Beyond sheet" link in its infobox. Both open a new tab.
 - The reverse works: `quartz/static/owlbear/manifest.json` makes the wiki an Owlbear Rodeo extension whose action popover loads the site root inside Owlbear. Needs the site hosted on HTTPS with `Access-Control-Allow-Origin: https://www.owlbear.rodeo` on the manifest (Cloudflare `_headers`). When framed, `SiteScripts` sets `data-framed="true"` on <html> and the table button hides.

@@ -5,6 +5,7 @@
 //   3. Marks the page as scrolled, so the mobile header can turn into frosted glass.
 //   4. Notices when the site is shown inside Owlbear Rodeo.
 //   5. Player site only: reloads a page that's older than the last deploy.
+//   6. Lets map pins be clicked (works around a bug in the maps plugin).
 
 import type { QuartzComponent } from "../../quartz/components/types"
 import { isPlayerBuild } from "../players"
@@ -71,6 +72,16 @@ const reloadIfOutOfDate = `
     } catch {}
   });`
 
+// The maps plugin captures the pointer on press so the map can be dragged, which sends the click
+// to the map instead of to a pin's link, so pins could never be clicked. A press that starts on
+// a pin link never reaches the map, so the click goes to the link. (Plugin version 1.0.4.)
+const letMapPinsBeClicked = `
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Element && event.target.closest(".zm-marker-link")) {
+      event.stopPropagation();
+    }
+  }, true);`
+
 // The player site's stylesheet rules check <html data-site="players">.
 const markPlayerSite = `
   document.documentElement.dataset.site = "players";`
@@ -83,6 +94,7 @@ export const SiteScripts = () => {
     markWhenScrolled,
     noticeOwlbear,
     loadFonts,
+    letMapPinsBeClicked,
   ].join("\n")
   return NothingToDraw
 }
