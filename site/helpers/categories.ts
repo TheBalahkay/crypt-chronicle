@@ -11,9 +11,10 @@ export type Category = {
   hasInfoBox: boolean
 }
 
+// players used to be riders of the spark. but holding off on that till after skyreach
 const CATEGORIES: [folder: string, category: Category][] = [
   ["characters/players/departed/", { label: "Departed Rider", icon: "egg", hasInfoBox: true }],
-  ["characters/players/", { label: "Rider of the Spark", icon: "egg", hasInfoBox: true }],
+  ["characters/players/", { label: "A force of change", icon: "egg", hasInfoBox: true }],
   [
     "characters/villains/dwarven-forces/",
     { label: "Kor'ak'Zhal Forces", icon: "tower", hasInfoBox: true },
