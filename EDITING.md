@@ -43,6 +43,7 @@ Each part of the page has one component (the markup) and one stylesheet (the loo
 | The little icons | `site/components/Emblem.tsx` | |
 | What players can see, and DM-text stripping | `site/players.ts` | |
 | Interactive maps: pin links, secret layers off the player site | `site/maps.ts` | (the maps plugin's own styles) |
+| Image sizes and format (WebP) on the live player site | `scripts/optimize-images.mjs` | |
 | Which components appear, and where | `quartz.ts` | |
 | Base colors and fonts Quartz uses everywhere | `quartz.config.yaml` → `theme` | |
 
@@ -144,6 +145,15 @@ In `site/helpers/categories.ts`, add a line to `CATEGORIES`. More specific folde
 ### Change the player home page
 
 `site/components/PlayerHomePage.tsx` builds it top to bottom. The comment at the top lists every piece and which note or property it comes from, and each piece is one block in the `return (…)`, marked with a `{/* … */}` comment. To reorder them, move the blocks. To change how many handouts, photos or maps it shows, change `MOST_HANDOUTS`, `MOST_PHOTOS` or `MOST_MAPS` near the top.
+
+### Images: how they're shrunk
+
+You can add images to the vault in any size or format. When the player site is published, `scripts/optimize-images.mjs` runs after the build and:
+- shrinks images wider than 1,600px (2,400px for files with "map" in the name, so zooming stays sharp),
+- converts them to WebP, which is usually 5–20 times smaller than PNG for paintings,
+- points every page at the new files.
+
+The originals in your vault are never changed. `npm run players` shows the originals (it skips this step so it can rebuild quickly); `npm run players:build` runs it, so you can see the result in `public-players/`. To change the limits or the quality, edit the three numbers at the top of the script.
 
 ### Change text the site writes itself
 

@@ -61,6 +61,10 @@ Rules from `site/research-human-readable-code.md`; follow them for every change:
 - Theme: `SiteScripts` sets dark as the default when nothing is in `localStorage.theme`, and sets `data-scrolled` on `<html>` for the mobile header (a full-width frosted bar at z-index 50 in `_left-sidebar-and-mobile-header.scss`).
 - Visual checks: playwright-core with the installed Chrome works (`executablePath: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, `isMobile` at 390px); keep it outside this repo.
 
+### Images
+- `scripts/optimize-images.mjs <site folder>` runs after the player build (deploy workflow step "Shrink images", and `npm run players:build`): every `_media/*.png|jpg|webp` is resized (max 1600px wide, 2400px if the file name contains "map") and re-encoded as WebP q80 with `sharp` (a direct, exact-pinned dependency), the original is deleted, and `_media/<name>` references in `.html`/`.json`/`.xml` are rewritten, including `encodeURI` and `&#x27;`/`&#39;` forms (the maps plugin writes raw and %20-encoded paths). Kept as-is when WebP isn't smaller. Dec 2026: 24 MB → 3.6 MB.
+- Not applied to `npm run players` / `npm run dm` (serve mode), so local previews show the original files.
+
 ### Interactive maps (TTRPG Tools - Maps)
 - The vault's Obsidian plugin **TTRPG Tools - Maps** (id `zoom-map`) stores pins in `<image>.markers.json` (or inline, `storage: note`). The Quartz plugin `@quartz-community/obsidian-plugin-ttrpg-tools-maps` (an exact-pinned npm dependency, so `npm ci` installs it on CI; not in `quartz.lock.json`) turns each ```zoommap block into a `<div data-qz-ttrpg-map-data=… data-qz-ttrpg-map-cfg=…>` holding the **whole** marker file, and its emitter copies every base, overlay and sticker image.
 - `site/maps.ts` (`MapPins`, pushed last in `quartz.ts`, so it runs after the plugin's transformer, order 55) rewrites both attributes and `file.data.ttrpgMaps`:
